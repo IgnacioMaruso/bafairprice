@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#020617">
+<meta name="description" content="BA FairPrice (Chau Tourist Tax): live exchange rates, fair prices and street smarts for visitors in Buenos Aires.">
+<title>BA FairPrice · Chau Tourist Tax</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BA FairPrice">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="claude:search" content="A dark, mobile-first travel helper for visitors to Buenos Aires. It shows live Dollar Blue and official exchange rates, checks whether a quoted price is fair for a neighborhood, compares paying by card or cash, and lists nightlife, street-scam tips and Spanish survival phrases in four languages.">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  html,body{background:#020617}
+  body{padding-top:env(safe-area-inset-top)}
+  body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+  details>summary{list-style:none;cursor:pointer}
+  details>summary::-webkit-details-marker{display:none}
+  details[open] .chev{transform:rotate(180deg)}
+  .chev{transition:transform .2s}
+  .locked{filter:blur(5px);pointer-events:none;user-select:none}
+  .no-scrollbar::-webkit-scrollbar{display:none}
+  .no-scrollbar{scrollbar-width:none}
+  input[type=number]::-webkit-inner-spin-button{opacity:.4}
+</style>
+</head>
+<body class="text-slate-100 min-h-screen pb-28">
+
+<!-- Promo banner -->
+<div id="promoBanner" class="bg-gradient-to-r from-emerald-600 to-sky-600 text-white text-sm">
+  <button type="button" data-open-checkout class="w-full px-4 py-2 text-center font-medium">
+    <span data-i18n="bannerText"></span> <span class="underline" data-i18n="bannerCta"></span>
+  </button>
+</div>
+
+<!-- Header -->
+<header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur border-b border-slate-800">
+  <div class="max-w-xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+    <div class="min-w-0">
+      <h1 class="text-lg font-bold leading-tight">BA <span class="text-emerald-400">FairPrice</span></h1>
+      <p class="text-xs text-slate-400 truncate"><span class="text-emerald-400 font-semibold">Chau Tourist Tax</span> · <span data-i18n="tagline"></span></p>
+    </div>
+    <div class="flex items-center gap-1 bg-slate-900 rounded-full p-1 border border-slate-800" role="group" aria-label="Language">
+      <button type="button" class="lang-btn px-2.5 py-1 rounded-full text-xs font-semibold" data-lang="en">EN</button>
+      <button type="button" class="lang-btn px-2.5 py-1 rounded-full text-xs font-semibold" data-lang="pt">PT</button>
+      <button type="button" class="lang-btn px-2.5 py-1 rounded-full text-xs font-semibold" data-lang="es">ES</button>
+      <button type="button" class="lang-btn px-2.5 py-1 rounded-full text-xs font-semibold" data-lang="de">DE</button>
+    </div>
+  </div>
+  <nav class="max-w-xl mx-auto px-4 pb-2 flex gap-2 overflow-x-auto no-scrollbar text-xs">
+    <a href="#fx" class="shrink-0 px-3 py-1 rounded-full bg-slate-900 border border-slate-800" data-i18n="navFx"></a>
+    <a href="#radar" class="shrink-0 px-3 py-1 rounded-full bg-slate-900 border border-slate-800" data-i18n="navRadar"></a>
+    <a href="#pay" class="shrink-0 px-3 py-1 rounded-full bg-slate-900 border border-slate-800" data-i18n="navPay"></a>
+    <a href="#night" class="shrink-0 px-3 py-1 rounded-full bg-slate-900 border border-slate-800" data-i18n="navNight"></a>
+    <a href="#smarts" class="shrink-0 px-3 py-1 rounded-full bg-slate-900 border border-slate-800" data-i18n="navSmarts"></a>
+    <a href="#phrases" class="shrink-0 px-3 py-1 rounded-full bg-slate-900 border border-slate-800" data-i18n="navPhrases"></a>
+  </nav>
+</header>
+
+<main class="max-w-xl mx-auto px-4 space-y-5 mt-4">
+
+  <!-- Pass status -->
+  <div id="passStatus" class="hidden rounded-2xl border border-emerald-700 bg-emerald-950/50 px-4 py-3 text-sm text-emerald-200"></div>
+
+  <!-- 2. FX -->
+  <section id="fx" class="rounded-2xl bg-slate-900 border border-slate-800 p-4 scroll-mt-28">
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="font-semibold text-sky-300" data-i18n="fxTitle"></h2>
+      <div class="flex bg-slate-950 rounded-full p-1 border border-slate-800 text-xs" role="group">
+        <button type="button" class="rate-btn px-3 py-1 rounded-full font-semibold" data-rate="blue">Blue</button>
+        <button type="button" class="rate-btn px-3 py-1 rounded-full font-semibold" data-rate="oficial">BCRA</button>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 gap-3">
+      <div class="rounded-xl bg-slate-950 border border-slate-800 p-3">
+        <p class="text-xs text-slate-400" data-i18n="fxBlue"></p>
+        <p class="text-2xl font-bold text-emerald-400" id="fxBlueVal">—</p>
+        <p class="text-[11px] text-slate-500" id="fxBlueSub"></p>
+      </div>
+      <div class="rounded-xl bg-slate-950 border border-slate-800 p-3">
+        <p class="text-xs text-slate-400" data-i18n="fxOficial"></p>
+        <p class="text-2xl font-bold text-sky-400" id="fxOfVal">—</p>
+        <p class="text-[11px] text-slate-500" id="fxOfSub"></p>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 gap-3 mt-3 text-sm">
+      <div class="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2"><span class="text-slate-400">1 EUR ≈ </span><span id="fxEur" class="font-semibold">—</span></div>
+      <div class="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2"><span class="text-slate-400">1 BRL ≈ </span><span id="fxBrl" class="font-semibold">—</span></div>
+    </div>
+    <p class="text-[11px] text-slate-500 mt-3" id="fxStatus"></p>
+    <p class="text-[11px] text-slate-500 mt-1" data-i18n="fxHint"></p>
+  </section>
+
+  <!-- 3. Rip-Off Radar -->
+  <section id="radar" class="rounded-2xl bg-slate-900 border border-slate-800 p-4 scroll-mt-28">
+    <h2 class="font-semibold text-emerald-300" data-i18n="radarTitle"></h2>
+    <p class="text-xs text-slate-400 mb-3" data-i18n="radarSub"></p>
+    <div class="grid grid-cols-2 gap-3">
+      <label class="text-xs text-slate-400"><span data-i18n="radarCat"></span>
+        <select id="radarCat" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-2 text-sm text-slate-100"></select>
+      </label>
+      <label class="text-xs text-slate-400"><span data-i18n="radarHood"></span>
+        <select id="radarHood" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-2 text-sm text-slate-100"></select>
+      </label>
+    </div>
+    <label class="block text-xs text-slate-400 mt-3"><span data-i18n="radarPrice"></span>
+      <input id="radarPrice" type="number" inputmode="numeric" min="0" step="100" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-lg text-slate-100" placeholder="ARS">
+    </label>
+    <div id="radarResult" class="mt-3 rounded-xl border border-slate-800 bg-slate-950 p-3 text-sm"></div>
+    <div class="mt-3 rounded-xl border border-sky-900 bg-sky-950/40 p-3">
+      <p class="text-xs font-semibold text-sky-300 mb-1" data-i18n="calmTitle"></p>
+      <p id="calmText" class="text-sm text-slate-300"></p>
+    </div>
+  </section>
+
+  <!-- 4. Payment simulator -->
+  <section id="pay" class="rounded-2xl bg-slate-900 border border-slate-800 p-4 scroll-mt-28">
+    <h2 class="font-semibold text-sky-300" data-i18n="payTitle"></h2>
+    <p class="text-xs text-slate-400 mb-3" data-i18n="paySub"></p>
+    <label class="block text-xs text-slate-400"><span data-i18n="payAmount"></span>
+      <input id="payAmount" type="number" inputmode="numeric" min="0" step="1000" value="50000" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-lg text-slate-100">
+    </label>
+    <div class="grid grid-cols-2 gap-3 mt-3">
+      <div class="rounded-xl bg-slate-950 border border-slate-800 p-3">
+        <p class="text-xs text-slate-400">💳 <span data-i18n="payCard"></span></p>
+        <p class="text-xl font-bold text-sky-400" id="payCardUsd">—</p>
+        <p class="text-[11px] text-slate-500" id="payCardSub"></p>
+      </div>
+      <div class="rounded-xl bg-slate-950 border border-slate-800 p-3">
+        <p class="text-xs text-slate-400">💵 <span data-i18n="payCash"></span></p>
+        <p class="text-xl font-bold text-emerald-400" id="payCashUsd">—</p>
+        <p class="text-[11px] text-slate-500" id="payCashSub"></p>
+      </div>
+    </div>
+    <p id="paySaving" class="mt-3 text-sm text-emerald-300"></p>
+    <ul class="mt-3 space-y-2 text-sm text-slate-300">
+      <li>✅ <span data-i18n="payTip1"></span></li>
+      <li>🚇 <span data-i18n="payTip2"></span></li>
+      <li class="text-amber-300">⚠️ <span data-i18n="payWarn"></span></li>
+    </ul>
+  </section>
+
+  <!-- 5. BA After Dark -->
+  <section id="night" class="rounded-2xl bg-slate-900 border border-slate-800 p-4 scroll-mt-28">
+    <h2 class="font-semibold text-emerald-300" data-i18n="nightTitle"></h2>
+    <p class="text-xs text-slate-400 mb-3" data-i18n="nightSub"></p>
+    <ol id="timeline" class="space-y-2 mb-4"></ol>
+    <div id="nightFilters" class="flex gap-2 overflow-x-auto no-scrollbar pb-1 mb-3"></div>
+    <div class="relative">
+      <ul id="venueList" class="space-y-2"></ul>
+      <div id="venueLock" class="hidden absolute inset-0 flex items-center justify-center">
+        <div class="rounded-2xl bg-slate-950/95 border border-emerald-700 p-4 text-center max-w-xs shadow-xl">
+          <p class="text-sm font-semibold text-emerald-300" data-i18n="lockTitle"></p>
+          <p class="text-xs text-slate-400 mt-1" data-i18n="lockSub"></p>
+          <button type="button" data-open-checkout class="mt-3 w-full rounded-xl bg-emerald-500 text-slate-950 font-bold py-2" data-i18n="unlockCta"></button>
+        </div>
+      </div>
+    </div>
+    <p class="text-[11px] text-slate-500 mt-3" data-i18n="nightNote"></p>
+  </section>
+
+  <!-- 6. Street Smarts -->
+  <section id="smarts" class="rounded-2xl bg-slate-900 border border-slate-800 p-4 scroll-mt-28">
+    <h2 class="font-semibold text-sky-300 mb-3" data-i18n="smartsTitle"></h2>
+    <div id="smartsList" class="space-y-2"></div>
+  </section>
+
+  <!-- 7. Phrases -->
+  <section id="phrases" class="rounded-2xl bg-slate-900 border border-slate-800 p-4 scroll-mt-28">
+    <h2 class="font-semibold text-emerald-300" data-i18n="phrasesTitle"></h2>
+    <p class="text-xs text-slate-400 mb-3" data-i18n="phrasesSub"></p>
+    <ul id="phraseList" class="space-y-2"></ul>
+  </section>
+
+  <!-- 8. Pass offer -->
+  <section id="passOffer" class="rounded-2xl border border-emerald-700 bg-gradient-to-br from-emerald-950 to-sky-950 p-4">
+    <h2 class="font-bold text-lg text-emerald-300" data-i18n="offerTitle"></h2>
+    <ul class="mt-2 space-y-1 text-sm text-slate-200">
+      <li>✓ <span data-i18n="perk1"></span></li>
+      <li>✓ <span data-i18n="perk2"></span></li>
+      <li>✓ <span data-i18n="perk3"></span></li>
+    </ul>
+    <div class="mt-3 flex gap-2">
+      <button type="button" data-open-checkout class="flex-1 rounded-xl bg-emerald-500 text-slate-950 font-bold py-2.5" data-i18n="buyCta"></button>
+      <button type="button" data-open-restore class="rounded-xl border border-slate-600 px-3 text-sm" data-i18n="haveIt"></button>
+    </div>
+  </section>
+
+  <footer class="text-center text-[11px] text-slate-500 py-6 space-y-1">
+    <p data-i18n="disclaimer"></p>
+    <p>© <span id="year"></span> BA FairPrice</p>
+  </footer>
+</main>
+
+<!-- Fixed bottom bar -->
+<div id="bottomBar" class="fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur border-t border-slate-800" style="padding-bottom:env(safe-area-inset-bottom)">
+  <div class="max-w-xl mx-auto px-4 py-3 flex items-center gap-3">
+    <div class="flex-1 min-w-0">
+      <p class="text-sm font-semibold truncate" data-i18n="barTitle"></p>
+      <p class="text-xs text-slate-400 truncate" data-i18n="barSub"></p>
+    </div>
+    <button type="button" data-open-checkout class="rounded-xl bg-emerald-500 text-slate-950 font-bold px-4 py-2 text-sm" data-i18n="barCta"></button>
+  </div>
+</div>
+
+<!-- Checkout modal -->
+<div id="checkoutModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center p-3" role="dialog" aria-modal="true">
+  <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 p-5">
+    <div class="flex justify-between items-start">
+      <h3 class="text-lg font-bold text-emerald-300" data-i18n="offerTitle"></h3>
+      <button type="button" data-close class="text-slate-400 text-2xl leading-none" aria-label="Close">×</button>
+    </div>
+    <p class="text-3xl font-extrabold mt-2"><span id="passPrice"></span> <span class="text-sm font-normal text-slate-400" data-i18n="oneTime"></span></p>
+    <ul class="mt-3 space-y-1 text-sm text-slate-200">
+      <li>✓ <span data-i18n="perk1"></span></li>
+      <li>✓ <span data-i18n="perk2"></span></li>
+      <li>✓ <span data-i18n="perk3"></span></li>
+    </ul>
+    <p id="refNote" class="hidden mt-3 text-xs text-sky-300"></p>
+    <button type="button" id="goCheckout" class="mt-4 w-full rounded-xl bg-emerald-500 text-slate-950 font-bold py-3" data-i18n="payNow"></button>
+    <p id="checkoutMsg" class="hidden mt-2 text-xs text-amber-300" data-i18n="checkoutSoon"></p>
+    <p class="mt-3 text-[11px] text-slate-500" data-i18n="checkoutFine"></p>
+    <button type="button" data-open-restore class="mt-3 w-full text-sm text-sky-300 underline" data-i18n="haveIt"></button>
+  </div>
+</div>
+
+<!-- Restore pass modal -->
+<div id="restoreModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center p-3" role="dialog" aria-modal="true">
+  <form id="restoreForm" class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 p-5">
+    <div class="flex justify-between items-start">
+      <h3 class="text-lg font-bold text-sky-300" data-i18n="restoreTitle"></h3>
+      <button type="button" data-close class="text-slate-400 text-2xl leading-none" aria-label="Close">×</button>
+    </div>
+    <p class="text-xs text-slate-400 mt-1" data-i18n="restoreSub"></p>
+    <label class="block text-xs text-slate-400 mt-3">Email
+      <input id="restoreEmail" type="email" required autocomplete="email" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100">
+    </label>
+    <label class="block text-xs text-slate-400 mt-3">License key
+      <input id="restoreKey" type="text" required autocomplete="off" spellcheck="false" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 font-mono text-sm" placeholder="License key">
+    </label>
+    <button type="submit" id="restoreBtn" class="mt-4 w-full rounded-xl bg-sky-500 text-slate-950 font-bold py-3" data-i18n="restoreBtn"></button>
+    <p id="restoreMsg" class="mt-2 text-sm"></p>
+  </form>
+</div>
+
+<script>
+/* ============================================================
+   CONFIG — edit these
+   ============================================================ */
+// Pegá acá el Checkout Link de Polar (Products → tu pase → Checkout Links → Copy) cuando lo tengas.
+const POLAR_CHECKOUT_URL = '';
+// Precio y duración del pase que se muestran en la app. Tienen que coincidir con el producto en Polar.
+const PASS_PRICE_USD = 10;
+const PASS_DAYS = 30;
+// FREE_MODE = true: todo gratis, sin pase ni banners. Ponelo en false cuando quieras cobrar.
+const FREE_MODE = true;
+// Chequeos gratis del Rip-Off Radar por dispositivo. Después aparece la oferta del pase. 0 = sin límite.
+const RADAR_FREE_CHECKS = 8;
+
+const SUPABASE_URL = 'https://cxbtabxfvbkqrnhjdnnv.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_d8iOE1t5eIATEIX7Zo7Izw_GfoJv08U';
+// Legacy anon key, used only as a fallback if the publishable key is rejected.
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN4YnRhYnhmdmJrcXJuaGpkbm52Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgwMTEyNzksImV4cCI6MjA5MzU4NzI3OX0.FIFmmMOihdQ5H69iSSLie7ublZSk9C0TOGz6lK1iVrI';
+
+// Función de Supabase que verifica el pase (email + license key de Polar).
+const PASS_CHECK_URL = 'https://cxbtabxfvbkqrnhjdnnv.supabase.co/functions/v1/polar-check';
+
+// Modules that need the Trip Pass. Remove 'afterdark' to make everything free.
+const PREMIUM_MODULES = FREE_MODE ? [] : ['afterdark'];
+
+// Fallback rates (ARS per unit) used only if DolarApi and the local cache both fail.
+const FX_FALLBACK = { blue: { compra: 1670, venta: 1690 }, oficial: { compra: 1600, venta: 1650 }, usdToEur: 0.86, usdToBrl: 5.4 };
+
+const LS_FX = 'ba_fairprice_fx_v1';
+const LS_LANG = 'ba_fairprice_lang_v1';
+const LS_RATE = 'ba_fairprice_rate_v1';
+const LS_PASS = 'ba_fairprice_pass_v1';
+const LS_REF = 'ba_fairprice_ref_v1';
+const LS_CHECKS = 'ba_fairprice_checks_v1';
+
+/* ============================================================
+   I18N
+   ============================================================ */
+const I18N = {
+  en: {
+    tagline: 'Fair prices, live rates & street smarts in Buenos Aires',
+    bannerText: '{days}-Day Trip Pass: US${price} for your whole stay.', bannerCta: 'Get it',
+    navFx: '💱 Rates', navRadar: '🚨 Rip-Off Radar', navPay: '💳 Pay smart', navNight: '🌙 After Dark', navSmarts: '🧠 Street Smarts', navPhrases: '🗣️ Phrases',
+    fxTitle: 'Live exchange rate', fxBlue: 'Dollar Blue (cash)', fxOficial: 'Official (BCRA)',
+    fxBuy: 'buy', fxSell: 'sell',
+    fxHint: 'Blue = what street exchanges pay for your cash dollars. BCRA = the official bank rate. All prices below use the rate you pick.',
+    fxLive: 'Live · updated', fxCached: 'Offline · last saved', fxDefault: 'Offline · approximate rates', fxLoading: 'Loading live rates…',
+    radarTitle: '🚨 Price "Rip-Off" Radar', radarSub: 'Type the price you were quoted and see if it is fair for that neighborhood.',
+    radarCat: 'What', radarHood: 'Neighborhood', radarPrice: 'Price you were quoted (ARS)',
+    fairRange: 'Fair price here', yourPrice: 'Your price', enterPrice: 'Enter a price to get a verdict.',
+    vGreen: '🟢 Local / Fair', vYellow: '🟡 Tourist Standard', vRed: '🔴 Rip-Off Alert',
+    vGreenTxt: 'This is what locals pay. Enjoy!', vYellowTxt: 'A bit above local prices, normal in tourist areas.', vRedTxt: 'Well above fair. Ask for the menu or price list, or walk away politely.',
+    calmTitle: 'Calm Zone Summary',
+    payTitle: '💳 Payment Simulator', paySub: 'Card or cash? See what the same bill costs you.', payAmount: 'Bill amount (ARS)',
+    payCard: 'Contactless card', payCash: 'Cash ARS (~10% off)',
+    payCardSub: 'at official rate', payCashSub: 'at Blue rate, −10% cash discount',
+    paySaveCash: 'Paying cash saves you about', paySaveCard: 'Here the card is cheaper by about',
+    payTip1: 'Use an international Visa/Mastercard contactless card in shops and restaurants. Many foreign cards get a rate close to the Blue/MEP rate; check your bank app.',
+    payTip2: 'Subte (metro), buses and commuter trains take contactless Visa or Mastercard cards, foreign ones too, and your phone. You pay the same fare as with a SUBE card. See Street Smarts for how.',
+    payWarn: 'Mercado Pago and MODO QR payments require an Argentine DNI. Do not count on them.',
+    nightTitle: '🌙 BA After Dark', nightSub: 'Porteños go out late. Here is the real timeline of a night out.',
+    tPrevia: 'Previa (pre-drinks)', tDinner: 'Dinner', tSpeak: 'Speakeasies & bars', tClubs: 'Clubs',
+    nowLabel: 'NOW', fAll: 'All', fSpeak: 'Speakeasy', fRoof: 'Rooftop', fClub: 'Club', fTango: 'Milonga/Tango', fJazz: 'Live/Jazz',
+    directions: 'Directions', approx: 'approx.', reviewsBtn: 'Reviews on Google Maps', ratingSrc: 'Google', reviewsWord: 'reviews', checkedOn: 'checked', noRating: 'See what people say on Google Maps.',
+    lockTitle: 'Venue list is part of the Trip Pass', lockSub: 'The timeline is free. Unlock venues, prices and one-tap directions.', unlockCta: 'Unlock for US${price}',
+    nightNote: 'Venues and prices are a guide. Opening hours change, so check before you go.',
+    smartsTitle: '🧠 Street Smarts & Restaurant Etiquette',
+    phrasesTitle: '🗣️ Survival phrases in Porteño', phrasesSub: 'Say it like a local.',
+    offerTitle: '{days}-Day Trip Pass', perk1: 'BA After Dark venues with live prices and directions', perk2: 'No banners for your whole trip', perk3: 'Supports an independent local guide',
+    buyCta: 'Get the pass · US${price}', haveIt: 'I already have a pass', oneTime: 'one-time · {days} days',
+    checksLeft: 'free checks left', checksOut: 'You used your free price checks. Get the Trip Pass for unlimited checks.', checksCta: 'See the Trip Pass', payNow: 'Continue to secure checkout', checkoutSoon: 'Checkout is not open yet. Please try again soon.',
+    checkoutFine: 'Secure payment by Polar. Your license key is in your receipt email and in your Polar account.',
+    refApplied: 'Partner code applied:',
+    barTitle: 'Travel BA like a local', barSub: '{days}-Day Trip Pass · US${price} one-time', barCta: 'Get pass',
+    restoreTitle: 'Activate your pass', restoreSub: 'Enter the email you paid with and the license key from your receipt.', restoreBtn: 'Check my pass',
+    restoreChecking: 'Checking…', restoreOk: 'Pass active until', restoreNo: 'We could not find an active pass with that email and key.', restoreErr: 'Could not connect. Check your internet and try again.',
+    passActive: '✅ Trip Pass active until', passExpired: 'Your Trip Pass has expired.',
+    disclaimer: 'Prices are estimates for guidance only. Exchange rates from DolarApi.com.'
+  },
+  pt: {
+    tagline: 'Preços justos, câmbio ao vivo e dicas de rua em Buenos Aires',
+    bannerText: 'Passe de Viagem de {days} dias: US${price} para toda a estadia.', bannerCta: 'Quero',
+    navFx: '💱 Câmbio', navRadar: '🚨 Radar de Preços', navPay: '💳 Pague bem', navNight: '🌙 Noite', navSmarts: '🧠 Dicas', navPhrases: '🗣️ Frases',
+    fxTitle: 'Câmbio ao vivo', fxBlue: 'Dólar Blue (dinheiro)', fxOficial: 'Oficial (BCRA)',
+    fxBuy: 'compra', fxSell: 'venda',
+    fxHint: 'Blue = o que as casas de câmbio pagam pelos seus dólares em espécie. BCRA = a cotação oficial dos bancos. Todos os preços abaixo usam a cotação escolhida.',
+    fxLive: 'Ao vivo · atualizado', fxCached: 'Offline · último salvo', fxDefault: 'Offline · cotações aproximadas', fxLoading: 'Carregando cotações…',
+    radarTitle: '🚨 Radar de "Preço Abusivo"', radarSub: 'Digite o preço que te cobraram e veja se é justo para o bairro.',
+    radarCat: 'O quê', radarHood: 'Bairro', radarPrice: 'Preço cobrado (ARS)',
+    fairRange: 'Preço justo aqui', yourPrice: 'Seu preço', enterPrice: 'Digite um preço para ver o veredito.',
+    vGreen: '🟢 Local / Justo', vYellow: '🟡 Padrão turista', vRed: '🔴 Alerta de abuso',
+    vGreenTxt: 'É o que os locais pagam. Aproveite!', vYellowTxt: 'Um pouco acima do preço local, normal em áreas turísticas.', vRedTxt: 'Bem acima do justo. Peça o cardápio ou a tabela de preços, ou saia com educação.',
+    calmTitle: 'Resumo tranquilo do bairro',
+    payTitle: '💳 Simulador de Pagamento', paySub: 'Cartão ou dinheiro? Veja quanto custa a mesma conta.', payAmount: 'Valor da conta (ARS)',
+    payCard: 'Cartão por aproximação', payCash: 'Dinheiro ARS (~10% off)',
+    payCardSub: 'na cotação oficial', payCashSub: 'na cotação Blue, −10% em dinheiro',
+    paySaveCash: 'Pagando em dinheiro você economiza cerca de', paySaveCard: 'Aqui o cartão sai mais barato, cerca de',
+    payTip1: 'Use cartão internacional Visa/Mastercard por aproximação em lojas e restaurantes. Muitos cartões estrangeiros recebem uma cotação próxima do Blue/MEP; confira no app do seu banco.',
+    payTip2: 'Metrô (Subte), ônibus e trens urbanos aceitam cartão Visa ou Mastercard por aproximação, inclusive estrangeiro, e o celular. A tarifa é a mesma do cartão SUBE. Veja como em Street Smarts.',
+    payWarn: 'Mercado Pago e MODO (QR) exigem DNI argentino. Não conte com eles.',
+    nightTitle: '🌙 BA After Dark', nightSub: 'Portenho sai tarde. Esta é a linha do tempo real de uma noite.',
+    tPrevia: 'Previa (esquenta)', tDinner: 'Jantar', tSpeak: 'Bares secretos e bares', tClubs: 'Baladas',
+    nowLabel: 'AGORA', fAll: 'Todos', fSpeak: 'Speakeasy', fRoof: 'Rooftop', fClub: 'Balada', fTango: 'Milonga/Tango', fJazz: 'Ao vivo/Jazz',
+    directions: 'Como chegar', approx: 'aprox.', reviewsBtn: 'Avaliações no Google Maps', ratingSrc: 'Google', reviewsWord: 'avaliações', checkedOn: 'consultado em', noRating: 'Veja o que as pessoas dizem no Google Maps.',
+    lockTitle: 'A lista de lugares faz parte do Passe', lockSub: 'A linha do tempo é grátis. Desbloqueie lugares, preços e rotas com um toque.', unlockCta: 'Desbloquear por US${price}',
+    nightNote: 'Lugares e preços são uma referência. Horários mudam, confira antes de ir.',
+    smartsTitle: '🧠 Dicas de rua e etiqueta em restaurantes',
+    phrasesTitle: '🗣️ Frases de sobrevivência em portenho', phrasesSub: 'Fale como um local.',
+    offerTitle: 'Passe de Viagem de {days} dias', perk1: 'Lugares do BA After Dark com preços ao vivo e rotas', perk2: 'Sem banners durante toda a viagem', perk3: 'Apoia um guia local independente',
+    buyCta: 'Comprar passe · US${price}', haveIt: 'Já tenho um passe', oneTime: 'pagamento único · {days} dias',
+    checksLeft: 'consultas grátis restantes', checksOut: 'Você usou suas consultas grátis. Pegue o Passe para consultas ilimitadas.', checksCta: 'Ver o Passe', payNow: 'Ir para o pagamento seguro', checkoutSoon: 'O pagamento ainda não está aberto. Tente novamente em breve.',
+    checkoutFine: 'Pagamento seguro via Polar. Sua license key está no e-mail do recibo e na sua conta Polar.',
+    refApplied: 'Código de parceiro aplicado:',
+    barTitle: 'Viva BA como um local', barSub: 'Passe de {days} dias · US${price} único', barCta: 'Comprar',
+    restoreTitle: 'Ativar seu passe', restoreSub: 'Digite o e-mail usado no pagamento e a license key do recibo.', restoreBtn: 'Verificar passe',
+    restoreChecking: 'Verificando…', restoreOk: 'Passe ativo até', restoreNo: 'Não encontramos um passe ativo com esse e-mail e chave.', restoreErr: 'Sem conexão. Verifique a internet e tente de novo.',
+    passActive: '✅ Passe ativo até', passExpired: 'Seu passe expirou.',
+    disclaimer: 'Os preços são estimativas apenas de referência. Câmbio via DolarApi.com.'
+  },
+  es: {
+    tagline: 'Precios justos, cotización en vivo y viveza callejera en Buenos Aires',
+    bannerText: 'Pase de Viaje de {days} días: US${price} para toda tu estadía.', bannerCta: 'Lo quiero',
+    navFx: '💱 Cotización', navRadar: '🚨 Radar de Precios', navPay: '💳 Pagá bien', navNight: '🌙 Noche', navSmarts: '🧠 Viveza', navPhrases: '🗣️ Frases',
+    fxTitle: 'Cotización en vivo', fxBlue: 'Dólar Blue (efectivo)', fxOficial: 'Oficial (BCRA)',
+    fxBuy: 'compra', fxSell: 'venta',
+    fxHint: 'Blue = lo que te pagan en una casa de cambio por tus dólares billete. BCRA = la cotización oficial de los bancos. Todos los precios de abajo usan la cotización que elijas.',
+    fxLive: 'En vivo · actualizado', fxCached: 'Sin conexión · último guardado', fxDefault: 'Sin conexión · cotización aproximada', fxLoading: 'Cargando cotización…',
+    radarTitle: '🚨 Radar de "Precio Inflado"', radarSub: 'Poné el precio que te pasaron y fijate si es justo para ese barrio.',
+    radarCat: 'Qué', radarHood: 'Barrio', radarPrice: 'Precio que te pasaron (ARS)',
+    fairRange: 'Precio justo acá', yourPrice: 'Tu precio', enterPrice: 'Ingresá un precio para ver el veredicto.',
+    vGreen: '🟢 Local / Justo', vYellow: '🟡 Estándar turista', vRed: '🔴 Alerta de sobreprecio',
+    vGreenTxt: 'Es lo que paga un local. ¡Disfrutá!', vYellowTxt: 'Un poco arriba del precio local, normal en zonas turísticas.', vRedTxt: 'Muy por encima de lo justo. Pedí la carta o la lista de precios, o andate con amabilidad.',
+    calmTitle: 'Resumen tranquilo del barrio',
+    payTitle: '💳 Simulador de Pago', paySub: '¿Tarjeta o efectivo? Mirá cuánto te sale la misma cuenta.', payAmount: 'Total de la cuenta (ARS)',
+    payCard: 'Tarjeta contactless', payCash: 'Efectivo ARS (~10% off)',
+    payCardSub: 'a cotización oficial', payCashSub: 'a cotización Blue, −10% en efectivo',
+    paySaveCash: 'Pagando en efectivo ahorrás cerca de', paySaveCard: 'Acá la tarjeta sale más barata, cerca de',
+    payTip1: 'Usá una tarjeta internacional Visa/Mastercard contactless en comercios y restaurantes. Muchas tarjetas extranjeras reciben una cotización cercana al Blue/MEP; revisalo en la app de tu banco.',
+    payTip2: 'El Subte, los colectivos y los trenes aceptan tarjeta Visa o Mastercard contactless, también extranjera, y el celular. Pagás la misma tarifa que con la SUBE. Mirá cómo en Street Smarts.',
+    payWarn: 'Mercado Pago y MODO (QR) piden DNI argentino. No cuentes con ellos.',
+    nightTitle: '🌙 BA After Dark', nightSub: 'El porteño sale tarde. Esta es la línea de tiempo real de una salida.',
+    tPrevia: 'Previa', tDinner: 'Cena', tSpeak: 'Speakeasies y bares', tClubs: 'Boliches',
+    nowLabel: 'AHORA', fAll: 'Todos', fSpeak: 'Speakeasy', fRoof: 'Terraza', fClub: 'Boliche', fTango: 'Milonga/Tango', fJazz: 'En vivo/Jazz',
+    directions: 'Cómo llegar', approx: 'aprox.', reviewsBtn: 'Reseñas en Google Maps', ratingSrc: 'Google', reviewsWord: 'reseñas', checkedOn: 'consultado en', noRating: 'Mirá qué dice la gente en Google Maps.',
+    lockTitle: 'La lista de lugares es parte del Pase', lockSub: 'La línea de tiempo es gratis. Desbloqueá lugares, precios y rutas en un toque.', unlockCta: 'Desbloquear por US${price}',
+    nightNote: 'Los lugares y precios son orientativos. Los horarios cambian, chequeá antes de ir.',
+    smartsTitle: '🧠 Viveza callejera y etiqueta en restaurantes',
+    phrasesTitle: '🗣️ Frases de supervivencia en porteño', phrasesSub: 'Hablá como un local.',
+    offerTitle: 'Pase de Viaje de {days} días', perk1: 'Lugares de BA After Dark con precios en vivo y rutas', perk2: 'Sin banners durante todo el viaje', perk3: 'Apoyás a una guía local independiente',
+    buyCta: 'Comprar pase · US${price}', haveIt: 'Ya tengo pase', oneTime: 'pago único · {days} días',
+    checksLeft: 'consultas gratis restantes', checksOut: 'Usaste tus consultas gratis. Sacá el Pase para consultas ilimitadas.', checksCta: 'Ver el Pase', payNow: 'Ir al pago seguro', checkoutSoon: 'El pago todavía no está habilitado. Probá de nuevo pronto.',
+    checkoutFine: 'Pago seguro con Polar. Tu license key está en el mail del recibo y en tu cuenta de Polar.',
+    refApplied: 'Código de partner aplicado:',
+    barTitle: 'Viví BA como un local', barSub: 'Pase de {days} días · US${price} único', barCta: 'Comprar',
+    restoreTitle: 'Activá tu pase', restoreSub: 'Ingresá el email con el que pagaste y la license key del recibo.', restoreBtn: 'Verificar pase',
+    restoreChecking: 'Verificando…', restoreOk: 'Pase activo hasta', restoreNo: 'No encontramos un pase activo con ese email y esa clave.', restoreErr: 'No hay conexión. Revisá internet y probá de nuevo.',
+    passActive: '✅ Pase activo hasta', passExpired: 'Tu pase venció.',
+    disclaimer: 'Los precios son estimados y solo orientativos. Cotización de DolarApi.com.'
+  },
+  de: {
+    tagline: 'Faire Preise, Live-Kurse und Straßenwissen für Buenos Aires',
+    bannerText: '{days}-Tage-Reisepass: US${price} für deinen ganzen Aufenthalt.', bannerCta: 'Holen',
+    navFx: '💱 Kurse', navRadar: '🚨 Abzock-Radar', navPay: '💳 Clever zahlen', navNight: '🌙 Nachtleben', navSmarts: '🧠 Straßenwissen', navPhrases: '🗣️ Sätze',
+    fxTitle: 'Live-Wechselkurs', fxBlue: 'Dollar Blue (bar)', fxOficial: 'Offiziell (BCRA)',
+    fxBuy: 'Ankauf', fxSell: 'Verkauf',
+    fxHint: 'Blue = was Wechselstuben für deine Bar-Dollar zahlen. BCRA = offizieller Bankkurs. Alle Preise unten nutzen den gewählten Kurs.',
+    fxLive: 'Live · aktualisiert', fxCached: 'Offline · zuletzt gespeichert', fxDefault: 'Offline · ungefähre Kurse', fxLoading: 'Kurse werden geladen…',
+    radarTitle: '🚨 Abzock-Radar', radarSub: 'Gib den genannten Preis ein und prüfe, ob er für das Viertel fair ist.',
+    radarCat: 'Was', radarHood: 'Viertel', radarPrice: 'Genannter Preis (ARS)',
+    fairRange: 'Fairer Preis hier', yourPrice: 'Dein Preis', enterPrice: 'Gib einen Preis ein, um ein Urteil zu sehen.',
+    vGreen: '🟢 Lokal / Fair', vYellow: '🟡 Touristenstandard', vRed: '🔴 Abzock-Alarm',
+    vGreenTxt: 'Das zahlen Einheimische. Viel Spaß!', vYellowTxt: 'Etwas über dem lokalen Preis, normal in Touristengegenden.', vRedTxt: 'Deutlich über fair. Frag nach Karte oder Preisliste oder geh höflich weiter.',
+    calmTitle: 'Ruhige Viertel-Übersicht',
+    payTitle: '💳 Zahlungs-Simulator', paySub: 'Karte oder bar? So viel kostet dich dieselbe Rechnung.', payAmount: 'Rechnungsbetrag (ARS)',
+    payCard: 'Kontaktlose Karte', payCash: 'Bar ARS (~10% Rabatt)',
+    payCardSub: 'zum offiziellen Kurs', payCashSub: 'zum Blue-Kurs, −10% Barrabatt',
+    paySaveCash: 'Bar zahlen spart dir etwa', paySaveCard: 'Hier ist die Karte günstiger, um etwa',
+    payTip1: 'Nutze eine internationale Visa/Mastercard kontaktlos in Geschäften und Restaurants. Viele ausländische Karten bekommen einen Kurs nahe am Blue/MEP; prüfe es in deiner Bank-App.',
+    payTip2: 'U-Bahn (Subte), Busse und Vorortzüge nehmen kontaktlose Visa- oder Mastercard-Karten, auch ausländische, und das Handy. Der Fahrpreis ist derselbe wie mit der SUBE-Karte. Wie es geht, steht unter Street Smarts.',
+    payWarn: 'Mercado Pago und MODO (QR) brauchen einen argentinischen DNI. Verlass dich nicht darauf.',
+    nightTitle: '🌙 BA After Dark', nightSub: 'Porteños gehen spät aus. So sieht eine echte Nacht aus.',
+    tPrevia: 'Previa (Vorglühen)', tDinner: 'Abendessen', tSpeak: 'Speakeasies & Bars', tClubs: 'Clubs',
+    nowLabel: 'JETZT', fAll: 'Alle', fSpeak: 'Speakeasy', fRoof: 'Rooftop', fClub: 'Club', fTango: 'Milonga/Tango', fJazz: 'Live/Jazz',
+    directions: 'Route', approx: 'ca.', reviewsBtn: 'Bewertungen auf Google Maps', ratingSrc: 'Google', reviewsWord: 'Bewertungen', checkedOn: 'Stand', noRating: 'Lies auf Google Maps, was andere sagen.',
+    lockTitle: 'Die Locations gehören zum Reisepass', lockSub: 'Die Zeitleiste ist gratis. Schalte Locations, Preise und Routen per Tipp frei.', unlockCta: 'Für US${price} freischalten',
+    nightNote: 'Locations und Preise sind Richtwerte. Öffnungszeiten ändern sich, prüfe vorher.',
+    smartsTitle: '🧠 Straßenwissen & Restaurant-Etikette',
+    phrasesTitle: '🗣️ Überlebenssätze auf Porteño', phrasesSub: 'Sprich wie ein Einheimischer.',
+    offerTitle: '{days}-Tage-Reisepass', perk1: 'BA After Dark Locations mit Live-Preisen und Routen', perk2: 'Keine Banner während der ganzen Reise', perk3: 'Unterstützt einen unabhängigen lokalen Guide',
+    buyCta: 'Pass holen · US${price}', haveIt: 'Ich habe schon einen Pass', oneTime: 'einmalig · {days} Tage',
+    checksLeft: 'Gratis-Checks übrig', checksOut: 'Deine Gratis-Checks sind aufgebraucht. Hol dir den Reisepass für unbegrenzte Checks.', checksCta: 'Reisepass ansehen', payNow: 'Weiter zur sicheren Zahlung', checkoutSoon: 'Die Zahlung ist noch nicht geöffnet. Bitte bald erneut versuchen.',
+    checkoutFine: 'Sichere Zahlung über Polar. Deinen License Key findest du in der Quittungs-E-Mail und in deinem Polar-Konto.',
+    refApplied: 'Partnercode angewendet:',
+    barTitle: 'Erlebe BA wie ein Local', barSub: '{days}-Tage-Pass · einmalig US${price}', barCta: 'Pass holen',
+    restoreTitle: 'Pass aktivieren', restoreSub: 'Gib die E-Mail deiner Zahlung und den License Key aus der Quittung ein.', restoreBtn: 'Pass prüfen',
+    restoreChecking: 'Wird geprüft…', restoreOk: 'Pass aktiv bis', restoreNo: 'Kein aktiver Pass mit dieser E-Mail und diesem Key gefunden.', restoreErr: 'Keine Verbindung. Prüfe dein Internet und versuche es erneut.',
+    passActive: '✅ Reisepass aktiv bis', passExpired: 'Dein Reisepass ist abgelaufen.',
+    disclaimer: 'Preise sind nur Richtwerte. Wechselkurse von DolarApi.com.'
+  }
+};
+
+/* ============================================================
+   DATA
+   ============================================================ */
+// Fair local price for one unit, in USD at the Blue rate (a mid-priced neighborhood = 1.00x).
+const CATEGORIES = [
+  { id: 'dinner', usd: 22, name: { en: '🍽️ Dinner (main + drink)', pt: '🍽️ Jantar (prato + bebida)', es: '🍽️ Cena (plato + bebida)', de: '🍽️ Abendessen (Hauptgericht + Getränk)' } },
+  { id: 'coffee', usd: 4, name: { en: '☕ Coffee + medialuna', pt: '☕ Café + medialuna', es: '☕ Café con medialuna', de: '☕ Kaffee + Medialuna' } },
+  { id: 'street', usd: 5, name: { en: '🌭 Street food (choripán)', pt: '🌭 Comida de rua (choripán)', es: '🌭 Comida al paso (choripán)', de: '🌭 Streetfood (Choripán)' } },
+  { id: 'uber', usd: 5, name: { en: '🚗 Uber / taxi (~5 km)', pt: '🚗 Uber / táxi (~5 km)', es: '🚗 Uber / taxi (~5 km)', de: '🚗 Uber / Taxi (~5 km)' } },
+  { id: 'drink', usd: 9, name: { en: '🍸 Cocktail', pt: '🍸 Drinque', es: '🍸 Trago', de: '🍸 Cocktail' } },
+  { id: 'stay', usd: 55, name: { en: '🛏️ Stay (private room, 1 night)', pt: '🛏️ Hospedagem (quarto privado, 1 noite)', es: '🛏️ Alojamiento (habitación privada, 1 noche)', de: '🛏️ Unterkunft (Privatzimmer, 1 Nacht)' } }
+];
+
+const HOODS = [
+  { id: 'puertomadero', name: 'Puerto Madero', mult: 1.35, calm: {
+    en: 'Modern, very safe and well lit, with the city\'s priciest restaurants. Great for a riverside walk; prices are high by design, not a scam.',
+    pt: 'Moderno, muito seguro e iluminado, com os restaurantes mais caros da cidade. Ótimo para caminhar à beira do rio; os preços são altos por natureza, não é golpe.',
+    es: 'Moderno, muy seguro e iluminado, con los restaurantes más caros de la ciudad. Ideal para caminar junto al río; los precios son altos por naturaleza, no es estafa.',
+    de: 'Modern, sehr sicher und gut beleuchtet, mit den teuersten Restaurants der Stadt. Schön zum Spazieren am Wasser; die Preise sind hoch, aber kein Betrug.' } },
+  { id: 'recoleta', name: 'Recoleta', mult: 1.20, calm: {
+    en: 'Elegant and calm, with cafés, museums and the famous cemetery. Watch your bag around busy plazas on weekends.',
+    pt: 'Elegante e tranquilo, com cafés, museus e o famoso cemitério. Cuide da bolsa nas praças movimentadas nos fins de semana.',
+    es: 'Elegante y tranquilo, con cafés, museos y el famoso cementerio. Cuidá la cartera en las plazas concurridas los fines de semana.',
+    de: 'Elegant und ruhig, mit Cafés, Museen und dem berühmten Friedhof. An belebten Plätzen am Wochenende auf die Tasche achten.' } },
+  { id: 'palermo', name: 'Palermo', mult: 1.15, calm: {
+    en: 'Leafy and lively, the heart of bars, parks and nightlife. Keep your phone off outdoor tables, especially in Palermo Soho at night.',
+    pt: 'Arborizado e animado, o centro de bares, parques e vida noturna. Não deixe o celular sobre mesas externas, principalmente em Palermo Soho à noite.',
+    es: 'Arbolado y con mucha vida, el corazón de bares, parques y noche. No dejes el celular sobre mesas de vereda, sobre todo en Palermo Soho de noche.',
+    de: 'Grün und lebendig, das Zentrum für Bars, Parks und Nachtleben. Handy nicht auf Außentischen liegen lassen, besonders nachts in Palermo Soho.' } },
+  { id: 'santelmo', name: 'San Telmo', mult: 1.10, calm: {
+    en: 'Cobblestones, antiques and tango. Lovely on Sunday market day; stick to busy streets after dark and keep valuables close.',
+    pt: 'Paralelepípedos, antiguidades e tango. Lindo no domingo de feira; à noite fique nas ruas movimentadas e guarde seus pertences.',
+    es: 'Adoquines, antigüedades y tango. Hermoso el domingo de feria; de noche quedate en calles con movimiento y guardá tus cosas.',
+    de: 'Kopfsteinpflaster, Antiquitäten und Tango. Wunderschön am Sonntagsmarkt; nachts auf belebten Straßen bleiben und Wertsachen nah am Körper tragen.' } },
+  { id: 'microcentro', name: 'Microcentro / Centro', mult: 1.00, calm: {
+    en: 'Busy by day with offices and money changers shouting "cambio". Never change money on the street; it empties out at night.',
+    pt: 'Movimentado de dia, com escritórios e cambistas gritando "cambio". Nunca troque dinheiro na rua; à noite fica vazio.',
+    es: 'De día lleno de oficinas y arbolitos gritando "cambio". Nunca cambies plata en la calle; de noche se vacía.',
+    de: 'Tagsüber voller Büros und Geldwechsler, die "cambio" rufen. Nie auf der Straße tauschen; nachts wird es leer.' } },
+  { id: 'laboca', name: 'La Boca (Caminito)', mult: 1.10, calm: {
+    en: 'Colorful and photogenic around Caminito during the day. Stay in the main tourist strip and take a taxi or Uber in and out.',
+    pt: 'Colorido e fotogênico em Caminito durante o dia. Fique na área turística principal e vá e volte de táxi ou Uber.',
+    es: 'Colorido y fotogénico en Caminito de día. Quedate en la zona turística principal y andá y volvé en taxi o Uber.',
+    de: 'Bunt und fotogen rund um Caminito am Tag. Bleib im touristischen Bereich und fahr mit Taxi oder Uber hin und zurück.' } },
+  { id: 'belgrano', name: 'Belgrano', mult: 1.05, calm: {
+    en: 'Residential and relaxed, with Chinatown and good local cafés. Prices are fair and the vibe is family-friendly.',
+    pt: 'Residencial e tranquilo, com Chinatown e bons cafés locais. Preços justos e clima familiar.',
+    es: 'Residencial y tranquilo, con Barrio Chino y buenos cafés de barrio. Precios justos y clima familiar.',
+    de: 'Ruhiges Wohnviertel mit Chinatown und guten Cafés. Faire Preise und familiäre Stimmung.' } },
+  { id: 'villacrespo', name: 'Villa Crespo', mult: 0.90, calm: {
+    en: 'Local and creative, next to Palermo but cheaper. Great for outlets, cafés and bodegones. Normal city care at night.',
+    pt: 'Local e criativo, ao lado de Palermo mas mais barato. Ótimo para outlets, cafés e bodegones. Cuidados normais à noite.',
+    es: 'De barrio y creativo, pegado a Palermo pero más barato. Ideal para outlets, cafés y bodegones. De noche, cuidados normales de ciudad.',
+    de: 'Lokal und kreativ, direkt neben Palermo, aber günstiger. Super für Outlets, Cafés und Bodegones. Nachts normale Vorsicht.' } },
+  { id: 'almagro', name: 'Almagro / Abasto', mult: 0.85, calm: {
+    en: 'Authentic porteño life, tango history and budget eats. Fewer tourists, so prices stay local; keep an eye on your phone in the subway.',
+    pt: 'Vida portenha autêntica, história do tango e comida barata. Menos turistas, preços locais; cuide do celular no metrô.',
+    es: 'Vida porteña auténtica, historia del tango y comida económica. Pocos turistas, precios de barrio; cuidá el celular en el subte.',
+    de: 'Echtes Porteño-Leben, Tango-Geschichte und günstiges Essen. Wenig Touristen, lokale Preise; in der U-Bahn aufs Handy achten.' } }
+];
+
+const TIMELINE = [
+  { key: 'tPrevia', from: 19, to: 22, label: '19:00–22:00', color: 'bg-sky-500' },
+  { key: 'tDinner', from: 21, to: 24, label: '21:00–00:00', color: 'bg-emerald-500' },
+  { key: 'tSpeak', from: 23, to: 26.5, label: '23:00–02:30', color: 'bg-sky-400' },
+  { key: 'tClubs', from: 26, to: 30.5, label: '02:00–06:30+', color: 'bg-emerald-400' }
+];
+
+const FILTERS = [
+  { id: 'all', key: 'fAll' }, { id: 'speakeasy', key: 'fSpeak' }, { id: 'rooftop', key: 'fRoof' },
+  { id: 'club', key: 'fClub' }, { id: 'tango', key: 'fTango' }, { id: 'jazz', key: 'fJazz' }
+];
+
+// Venues from public city guides. Opening hours change, so check before launch. usd = typical spend (drink or entry), at the Blue rate.
+// maps = name Google Maps uses for the place. rating = Google stars and review count as shown on Wanderlog on that month; null = no reliable figure found.
+const VENUES = [
+  { name: 'Florería Atlántico', maps: 'Florería Atlántico, Arroyo 872', type: 'speakeasy', hood: 'Retiro', usd: 14, hours: '19:00–03:00',
+    rating: { stars: 4.3, count: 8028, month: '2026-12' },
+    desc: { en: 'At street level it is a real flower and wine shop; down the stairs is a cocktail bar with a grill, a regular in the World\'s 50 Best Bars rankings. Creative cocktails with local ingredients. Book ahead on weekends.',
+      pt: 'No térreo é uma floricultura e loja de vinhos de verdade; descendo a escada há um bar de drinques com parrilla, presença frequente no ranking World\'s 50 Best Bars. Drinques autorais com ingredientes locais. Reserve nos fins de semana.',
+      es: 'A la calle es una florería y vinoteca de verdad; bajando la escalera hay un bar de tragos con parrilla, habitué del ranking World\'s 50 Best Bars. Tragos de autor con ingredientes locales. Reservá los fines de semana.',
+      de: 'Ebenerdig ein echter Blumen- und Weinladen, unten über die Treppe eine Cocktailbar mit Grill, regelmäßig in der Liste World\'s 50 Best Bars. Kreative Cocktails mit lokalen Zutaten. Am Wochenende reservieren.' } },
+  { name: 'Harrison Speakeasy', maps: 'Nicky Harrison, Malabia 1764', type: 'speakeasy', hood: 'Palermo', usd: 13, hours: '21:00–03:00',
+    rating: { stars: 4.6, count: 3036, month: '2026-11' },
+    desc: { en: 'A 1920s Prohibition-style bar hidden behind the Nicky NY Sushi restaurant. You get in through a secret door, so book ahead and ask at the sushi counter. Classic cocktails and dim lights.',
+      pt: 'Bar estilo Lei Seca dos anos 1920 escondido atrás do restaurante Nicky NY Sushi. A entrada é por uma porta secreta: reserve e pergunte no balcão do sushi. Drinques clássicos e luz baixa.',
+      es: 'Bar estilo Ley Seca de los años 20 escondido detrás del restaurante Nicky NY Sushi. Se entra por una puerta secreta: reservá y preguntá en el mostrador del sushi. Tragos clásicos y luz baja.',
+      de: 'Bar im Stil der 1920er-Prohibition, versteckt hinter dem Restaurant Nicky NY Sushi. Rein geht es durch eine Geheimtür: reservieren und an der Sushi-Theke fragen. Klassische Cocktails und gedämpftes Licht.' } },
+  { name: 'Alvear Roof Bar', maps: 'Alvear Roof Bar, Av. Alvear 1891', type: 'rooftop', hood: 'Recoleta', usd: 18, hours: '19:00–23:30',
+    rating: { stars: 4.5, count: 1090, month: '2026-12' },
+    desc: { en: 'Elegant bar on the 11th floor of the Alvear Palace, the city\'s grand old hotel, with views over Recoleta and the river. Open Wednesday to Sunday evenings. Dress smart.',
+      pt: 'Bar elegante no 11º andar do Alvear Palace, o grande hotel clássico da cidade, com vista para a Recoleta e o rio. Abre de quarta a domingo à noite. Vá bem vestido.',
+      es: 'Bar elegante en el piso 11 del Alvear Palace, el gran hotel clásico de la ciudad, con vista a Recoleta y al río. Abre de miércoles a domingo a la noche. Andá bien vestido.',
+      de: 'Elegante Bar im 11. Stock des Alvear Palace, des klassischen Grandhotels der Stadt, mit Blick über Recoleta und den Fluss. Mittwoch bis Sonntag abends geöffnet. Gepflegte Kleidung.' } },
+  { name: 'Trade Sky Bar', maps: 'Trade Sky Bar, Av. Corrientes 222', type: 'rooftop', hood: 'Microcentro', usd: 15, hours: '18:00–00:00',
+    rating: { stars: 4.3, count: 7801, month: '2026-10' },
+    desc: { en: 'Cocktail bar on the 19th floor of a tower on Avenida Corrientes, with wide views over downtown and the port. Best at sunset, and popular for after-work drinks.',
+      pt: 'Bar de drinques no 19º andar de uma torre na Avenida Corrientes, com vista ampla do centro e do porto. Melhor no pôr do sol e cheio no happy hour.',
+      es: 'Bar de tragos en el piso 19 de una torre sobre Avenida Corrientes, con vista amplia al centro y al puerto. Ideal al atardecer y muy elegido para el after office.',
+      de: 'Cocktailbar im 19. Stock eines Hochhauses an der Avenida Corrientes, mit weitem Blick über das Zentrum und den Hafen. Am schönsten zum Sonnenuntergang, beliebt nach Feierabend.' } },
+  { name: 'Niceto Club', maps: 'Niceto Club, Av. Niceto Vega 5510', type: 'club', hood: 'Palermo', usd: 15, hours: '00:30–06:30',
+    rating: null,
+    desc: { en: 'One of the city\'s best-known clubs and live music venues. Concerts start early, then the dance parties run until dawn. Check the weekly lineup and buy tickets online; prices change by night.',
+      pt: 'Uma das baladas e casas de shows mais conhecidas da cidade. Os shows começam cedo e depois as festas vão até o amanhecer. Veja a programação da semana e compre o ingresso online; o preço muda por noite.',
+      es: 'Uno de los boliches y salas de shows más conocidos de la ciudad. Los recitales empiezan temprano y después las fiestas siguen hasta el amanecer. Mirá la grilla de la semana y comprá la entrada online; el precio cambia según la noche.',
+      de: 'Einer der bekanntesten Clubs und Konzertsäle der Stadt. Konzerte beginnen früh, danach gehen die Partys bis zum Morgen. Wochenprogramm checken und Tickets online kaufen; der Preis hängt vom Abend ab.' } },
+  { name: 'La Viruta Tango Club', maps: 'La Viruta Tango Club, Armenia 1366', type: 'tango', hood: 'Palermo', usd: 9, hours: '21:00–04:00',
+    rating: { stars: 4.7, count: 431, month: '2026-10' },
+    desc: { en: 'A classic milonga, a dance hall where locals dance tango. Take the beginner class early in the evening, then stay to watch or dance; some nights have a live orchestra. Friendly to first-timers.',
+      pt: 'Uma milonga clássica, salão onde os portenhos dançam tango. Faça a aula para iniciantes no começo da noite e depois fique para assistir ou dançar; algumas noites têm orquestra ao vivo. Acolhedora para quem nunca dançou.',
+      es: 'Una milonga clásica, el salón donde los porteños bailan tango. Tomá la clase para principiantes a primera hora y después quedate a mirar o bailar; algunas noches hay orquesta en vivo. Muy amigable para quien nunca bailó.',
+      de: 'Eine klassische Milonga, ein Tanzsaal, in dem Einheimische Tango tanzen. Früh am Abend den Anfängerkurs machen, dann zuschauen oder mittanzen; manche Abende mit Live-Orchester. Gut für Neulinge.' } },
+  { name: 'Thelonious Club', maps: 'Thelonious Club, Nicaragua 5549', type: 'jazz', hood: 'Palermo', usd: 12, hours: '21:00–02:00',
+    rating: { stars: 4.6, count: 1932, month: '2026-11' },
+    desc: { en: 'Dimly lit, New York-style jazz club founded by two local musicians, with live shows by Argentine and international artists. Closed Monday and Tuesday. Buy tickets ahead for the main show.',
+      pt: 'Clube de jazz à meia-luz, no estilo de Nova York, fundado por dois músicos locais, com shows de artistas argentinos e estrangeiros. Fecha segunda e terça. Compre o ingresso antes para o show principal.',
+      es: 'Club de jazz en penumbra, al estilo Nueva York, fundado por dos músicos locales, con shows de artistas argentinos e internacionales. Cierra lunes y martes. Comprá la entrada antes para el show principal.',
+      de: 'Schummriger Jazzclub im New-York-Stil, gegründet von zwei lokalen Musikern, mit Konzerten argentinischer und internationaler Künstler. Montag und Dienstag geschlossen. Tickets für die Hauptshow vorher kaufen.' } }
+];
+
+const SMARTS = [
+  { icon: '💳', title: { en: 'Subte, buses and trains: just tap your card', pt: 'Metrô, ônibus e trens: é só aproximar o cartão', es: 'Subte, colectivos y trenes: pagá con tu tarjeta', de: 'U-Bahn, Bus und Bahn: einfach Karte hinhalten' },
+    body: { en: 'You do not need a SUBE card. Tap a contactless Visa or Mastercard (credit, debit or prepaid, cards from abroad included) or your phone or watch with Apple Pay or Google Pay. On the bus, tell the driver where you are going, then tap. In the Subte, use the turnstiles marked with card logos. On trains, tap in and tap out with the same card, or you are charged the maximum fare. The fare is the same as with SUBE, but the discount for combining trips within 2 hours only works with a SUBE card. Each person needs their own card, and American Express is not accepted.',
+      pt: 'Você não precisa do cartão SUBE. Aproxime um Visa ou Mastercard por aproximação (crédito, débito ou pré-pago, inclusive estrangeiro) ou o celular ou relógio com Apple Pay ou Google Pay. No ônibus, diga ao motorista para onde vai e depois aproxime. No metrô (Subte), use as catracas com os logos de cartão. No trem, aproxime na entrada e na saída com o mesmo cartão, senão cobram a tarifa máxima. A tarifa é a mesma da SUBE, mas o desconto por combinar viagens em até 2 horas só vale com o cartão SUBE. Cada pessoa precisa do seu próprio cartão, e American Express não é aceito.',
+      es: 'No necesitás la tarjeta SUBE. Apoyá una Visa o Mastercard contactless (crédito, débito o prepaga, también extranjera) o el celular o reloj con Apple Pay o Google Pay. En el colectivo, decile al chofer a dónde vas y después apoyá la tarjeta. En el Subte, usá los molinetes con los logos de tarjetas. En el tren, apoyá al entrar y al salir con la misma tarjeta; si no, te cobran la tarifa máxima. La tarifa es la misma que con SUBE, pero el descuento por combinar viajes dentro de las 2 horas es solo con la tarjeta SUBE. Cada persona necesita su propia tarjeta, y American Express no se acepta.',
+      de: 'Du brauchst keine SUBE-Karte. Halte eine kontaktlose Visa oder Mastercard hin (Kredit-, Debit- oder Prepaidkarte, auch aus dem Ausland) oder dein Handy oder deine Uhr mit Apple Pay oder Google Pay. Im Bus dem Fahrer dein Ziel sagen, dann Karte hinhalten. In der U-Bahn (Subte) die Drehkreuze mit Karten-Logos nehmen. Im Zug beim Ein- und Aussteigen mit derselben Karte bezahlen, sonst wird der Höchstpreis berechnet. Der Fahrpreis ist derselbe wie mit SUBE, aber der Rabatt für Umsteigen innerhalb von 2 Stunden gilt nur mit SUBE-Karte. Jede Person braucht eine eigene Karte, American Express wird nicht akzeptiert.' } },
+  { icon: '🧴', title: { en: 'The mustard / bird-poop scam', pt: 'O golpe da mostarda / cocô de pombo', es: 'La estafa de la mostaza / caca de paloma', de: 'Der Senf- / Vogelkot-Trick' },
+    body: { en: 'Someone "accidentally" stains you and a friendly stranger offers to help clean it. While you are distracted, a partner takes your bag or phone. Say "no, gracias", hold your things and walk into a shop.', pt: 'Alguém te suja "sem querer" e um desconhecido simpático oferece ajuda para limpar. Enquanto você se distrai, um cúmplice leva sua bolsa ou celular. Diga "no, gracias", segure suas coisas e entre numa loja.', es: 'Alguien te mancha "sin querer" y un desconocido amable se ofrece a limpiarte. Mientras te distraés, un cómplice se lleva tu cartera o celular. Decí "no, gracias", agarrá tus cosas y entrá a un local.', de: 'Jemand beschmutzt dich "aus Versehen" und ein netter Fremder hilft beim Säubern. Während du abgelenkt bist, nimmt ein Komplize Tasche oder Handy. Sag "no, gracias", halt deine Sachen fest und geh in ein Geschäft.' } },
+  { icon: '🚕', title: { en: 'Bill swap in taxis', pt: 'Troca de notas no táxi', es: 'El cambiazo de billetes en el taxi', de: 'Geldscheintausch im Taxi' },
+    body: { en: 'You hand over a large bill, the driver swaps it for a fake and says yours is no good. Pay with small bills, say the amount out loud, or use Uber/Cabify with a card.', pt: 'Você entrega uma nota grande, o motorista troca por uma falsa e diz que a sua não vale. Pague com notas pequenas, diga o valor em voz alta ou use Uber/Cabify com cartão.', es: 'Das un billete grande, el chofer lo cambia por uno falso y te dice que el tuyo no sirve. Pagá con billetes chicos, decí el monto en voz alta o usá Uber/Cabify con tarjeta.', de: 'Du gibst einen großen Schein, der Fahrer tauscht ihn gegen Falschgeld und sagt, deiner sei ungültig. Zahl mit kleinen Scheinen, sag den Betrag laut oder nutze Uber/Cabify mit Karte.' } },
+  { icon: '💵', title: { en: 'Old "small face" dollars get rejected', pt: 'Dólares antigos "cara chica" são recusados', es: 'Rechazo de dólares "cara chica"', de: 'Alte "Small-Face"-Dollar werden abgelehnt' },
+    body: { en: 'Bring clean, recent US$100 bills (blue stripe, post-2013). Older "small face" or damaged notes get a worse rate or are refused.', pt: 'Traga notas de US$100 novas e sem marcas (com a faixa azul, pós-2013). Notas antigas "cara chica" ou danificadas recebem cotação pior ou são recusadas.', es: 'Traé billetes de US$100 nuevos y sanos (con la franja azul, posteriores a 2013). Los "cara chica" o dañados se pagan peor o los rechazan.', de: 'Bring saubere, neue US$100-Scheine (blauer Streifen, ab 2013). Alte "Small-Face"- oder beschädigte Scheine bekommen einen schlechteren Kurs oder werden abgelehnt.' } },
+  { icon: '🧾', title: { en: 'What is "cubierto"?', pt: 'O que é "cubierto"?', es: '¿Qué es el cubierto?', de: 'Was ist "Cubierto"?' },
+    body: { en: 'A per-person table charge for bread and service. It is legal if the menu shows it. It is not the tip.', pt: 'Uma taxa por pessoa pelo pão e serviço de mesa. É legal se estiver no cardápio. Não é a gorjeta.', es: 'Un cargo por persona por el pan y el servicio de mesa. Es legal si figura en la carta. No es la propina.', de: 'Eine Gebühr pro Person für Brot und Gedeck. Legal, wenn sie auf der Karte steht. Es ist kein Trinkgeld.' } },
+  { icon: '🤝', title: { en: 'Tipping: optional 10% in cash', pt: 'Gorjeta: 10% opcional em dinheiro', es: 'Propina: 10% opcional en efectivo', de: 'Trinkgeld: optional 10% bar' },
+    body: { en: 'Around 10% is customary in restaurants and is usually left in cash, since many card terminals cannot add a tip.', pt: 'Cerca de 10% é o costume em restaurantes e normalmente se deixa em dinheiro, porque muitas maquininhas não somam gorjeta.', es: 'Lo habitual es cerca de 10% en restaurantes y se deja en efectivo, porque muchos posnet no permiten sumar propina.', de: 'Etwa 10% sind in Restaurants üblich, meist bar, weil viele Kartenterminals kein Trinkgeld hinzufügen können.' } },
+  { icon: '📱', title: { en: 'Phone off the table, tap to ride', pt: 'Celular fora da mesa, aproxime para viajar', es: 'Celular fuera de la mesa, apoyá la tarjeta para viajar', de: 'Handy weg vom Tisch, kontaktlos fahren' },
+    body: { en: 'Do not leave your phone on outdoor tables; snatch-and-run thefts happen. On the Subte and buses just tap your contactless card.', pt: 'Não deixe o celular em mesas externas; furtos rápidos acontecem. No Subte e nos ônibus basta aproximar o cartão.', es: 'No dejes el celular en mesas de vereda; los arrebatos pasan. En el Subte y el colectivo apoyá tu tarjeta contactless.', de: 'Lass dein Handy nicht auf Außentischen liegen; Diebe greifen schnell zu. In Subte und Bus einfach die kontaktlose Karte antippen.' } }
+];
+
+const PHRASES = [
+  { es: '¿Cuánto es?', say: 'KWAN-to es', tr: { en: 'How much is it?', pt: 'Quanto é?', es: 'Para preguntar el precio.', de: 'Wie viel kostet das?' } },
+  { es: 'La cuenta, por favor.', say: 'la KWEN-ta por fa-VOR', tr: { en: 'The check, please.', pt: 'A conta, por favor.', es: 'Para pedir la cuenta.', de: 'Die Rechnung, bitte.' } },
+  { es: '¿Me traés el posnet a la mesa?', say: 'meh tra-ES el POS-net a la MEH-sa', tr: { en: 'Can you bring the card machine to the table?', pt: 'Pode trazer a maquininha até a mesa?', es: 'Para que te cobren con tarjeta sin que se lleven la tarjeta.', de: 'Bringen Sie das Kartenterminal an den Tisch?' } },
+  { es: 'No, gracias.', say: 'no, GRA-syas', tr: { en: 'No, thanks.', pt: 'Não, obrigado.', es: 'Firme y amable, sirve para todo.', de: 'Nein, danke.' } }
+];
+
+/* ============================================================
+   STATE & HELPERS
+   ============================================================ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const store = {
+  get(k, d = null) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const state = {
+  lang: store.get(LS_LANG, 'en'),
+  rate: store.get(LS_RATE, 'blue'),
+  fx: null, fxSource: 'default',
+  filter: 'all',
+  pass: store.get(LS_PASS, null),
+  ref: null
+};
+if (!I18N[state.lang]) state.lang = 'en';
+if (!['blue', 'oficial'].includes(state.rate)) state.rate = 'blue';
+
+const t = k => String((I18N[state.lang] && I18N[state.lang][k]) || I18N.en[k] || k)
+  .replace(/\{price\}/g, PASS_PRICE_USD).replace(/\{days\}/g, PASS_DAYS);
+const L = o => (o && (o[state.lang] || o.en)) || '';
+const LOCALE = { en: 'en-US', pt: 'pt-BR', es: 'es-AR', de: 'de-DE' };
+const fmtMonth = ym => { const [y, m] = String(ym).split('-').map(Number); try { return new Date(y, m - 1, 1).toLocaleDateString(LOCALE[state.lang] || 'en-US', { month: 'short', year: 'numeric' }); } catch (e) { return ym; } };
+const round500 = n => Math.max(500, Math.round(n / 500) * 500);
+const fmtARS = n => '$' + Math.round(n).toLocaleString('es-AR');
+const fmtNum = (n, d = 2) => n.toLocaleString(LOCALE[state.lang], { minimumFractionDigits: d, maximumFractionDigits: d });
+const fmtUSD = n => 'US$' + fmtNum(n, n < 100 ? 2 : 0);
+
+// ARS per USD. Blue uses "compra" (what an exchange pays for your dollars); BCRA uses official "venta".
+function arsPerUsd(which = state.rate) {
+  const fx = state.fx || FX_FALLBACK;
+  return which === 'blue' ? fx.blue.compra : fx.oficial.venta;
+}
+function toForeign(ars) {
+  const fx = state.fx || FX_FALLBACK;
+  const usd = ars / arsPerUsd();
+  return { usd, eur: usd * fx.usdToEur, brl: usd * fx.usdToBrl };
+}
+// Base prices are stored in USD at the Blue rate, so they follow inflation automatically.
+const baseArs = usd => usd * arsPerUsd('blue');
+function hasPass() {
+  const p = state.pass;
+  return !!(p && p.active && p.expires_at && new Date(p.expires_at) > new Date());
+}
+
+/* ============================================================
+   FX (DolarApi)
+   ============================================================ */
+async function loadFx() {
+  const cached = store.get(LS_FX, null);
+  if (cached && cached.blue && cached.oficial) { state.fx = cached; state.fxSource = 'cached'; }
+  else { state.fx = { ...FX_FALLBACK, updatedAt: null }; state.fxSource = 'default'; }
+  renderAll();
+  $('#fxStatus').textContent = t('fxLoading');
+  try {
+    const ctrl = new AbortController(); const tm = setTimeout(() => ctrl.abort(), 8000);
+    const res = await fetch('https://dolarapi.com/v1/dolares', { signal: ctrl.signal });
+    clearTimeout(tm);
+    if (!res.ok) throw new Error('fx ' + res.status);
+    const list = await res.json();
+    const blue = list.find(d => d.casa === 'blue');
+    const oficial = list.find(d => d.casa === 'oficial');
+    if (!blue || !oficial) throw new Error('fx shape');
+    let usdToEur = (cached && cached.usdToEur) || FX_FALLBACK.usdToEur;
+    let usdToBrl = (cached && cached.usdToBrl) || FX_FALLBACK.usdToBrl;
+    try {
+      const r2 = await fetch('https://dolarapi.com/v1/cotizaciones');
+      if (r2.ok) {
+        const cot = await r2.json();
+        const usd = cot.find(c => c.moneda === 'USD'), eur = cot.find(c => c.moneda === 'EUR'), brl = cot.find(c => c.moneda === 'BRL');
+        if (usd && eur && eur.venta) usdToEur = usd.venta / eur.venta;
+        if (usd && brl && brl.venta) usdToBrl = usd.venta / brl.venta;
+      }
+    } catch {}
+    state.fx = {
+      blue: { compra: +blue.compra, venta: +blue.venta },
+      oficial: { compra: +oficial.compra, venta: +oficial.venta },
+      usdToEur, usdToBrl,
+      updatedAt: blue.fechaActualizacion || new Date().toISOString()
+    };
+    state.fxSource = 'live';
+    store.set(LS_FX, state.fx);
+  } catch (e) { /* keep cached or fallback */ }
+  renderAll();
+}
+
+function renderFx() {
+  const fx = state.fx || FX_FALLBACK;
+  $('#fxBlueVal').textContent = fmtARS(fx.blue.compra);
+  $('#fxBlueSub').textContent = `${t('fxBuy')} ${fmtARS(fx.blue.compra)} · ${t('fxSell')} ${fmtARS(fx.blue.venta)}`;
+  $('#fxOfVal').textContent = fmtARS(fx.oficial.venta);
+  $('#fxOfSub').textContent = `${t('fxBuy')} ${fmtARS(fx.oficial.compra)} · ${t('fxSell')} ${fmtARS(fx.oficial.venta)}`;
+  const rate = arsPerUsd();
+  $('#fxEur').textContent = fmtARS(rate / fx.usdToEur);
+  $('#fxBrl').textContent = fmtARS(rate / fx.usdToBrl);
+  const when = fx.updatedAt ? new Date(fx.updatedAt).toLocaleString(LOCALE[state.lang], { dateStyle: 'short', timeStyle: 'short' }) : '';
+  $('#fxStatus').textContent = state.fxSource === 'live' ? `● ${t('fxLive')} ${when}` : state.fxSource === 'cached' ? `○ ${t('fxCached')} ${when}` : `○ ${t('fxDefault')}`;
+  $$('.rate-btn').forEach(b => {
+    const on = b.dataset.rate === state.rate;
+    b.className = 'rate-btn px-3 py-1 rounded-full font-semibold ' + (on ? (state.rate === 'blue' ? 'bg-emerald-500 text-slate-950' : 'bg-sky-500 text-slate-950') : 'text-slate-400');
+  });
+}
+
+/* ============================================================
+   RIP-OFF RADAR
+   ============================================================ */
+function fillRadarSelects() {
+  const cat = $('#radarCat'), hood = $('#radarHood');
+  const cv = cat.value || 'dinner', hv = hood.value || 'palermo';
+  cat.innerHTML = CATEGORIES.map(c => `<option value="${c.id}">${esc(L(c.name))}</option>`).join('');
+  hood.innerHTML = HOODS.map(h => `<option value="${h.id}">${esc(h.name)} · ${h.mult.toFixed(2)}x</option>`).join('');
+  cat.value = cv; hood.value = hv;
+}
+// Counts a check once the user stops typing for a moment.
+let checkTimer = null;
+function countCheck(price) {
+  state.lastChecked = price;
+  clearTimeout(checkTimer);
+  checkTimer = setTimeout(() => {
+    if (state.lastChecked !== price) return;
+    store.set(LS_CHECKS, store.get(LS_CHECKS, 0) + 1);
+    renderRadar();
+  }, 1200);
+}
+
+function renderRadar() {
+  const c = CATEGORIES.find(x => x.id === $('#radarCat').value) || CATEGORIES[0];
+  const h = HOODS.find(x => x.id === $('#radarHood').value) || HOODS[0];
+  const fair = round500(baseArs(c.usd) * h.mult);
+  const hi = round500(fair * 1.15);
+  const fairF = toForeign(fair);
+  const price = parseFloat($('#radarPrice').value);
+  let html = `<div class="flex justify-between"><span class="text-slate-400">${esc(t('fairRange'))}</span><span class="font-semibold">${fmtARS(fair)} – ${fmtARS(hi)}</span></div>
+    <div class="text-right text-xs text-slate-500">≈ ${fmtUSD(fairF.usd)} · €${fmtNum(fairF.eur)} · R$${fmtNum(fairF.brl)}</div>`;
+  const limited = RADAR_FREE_CHECKS > 0 && !hasPass();
+  const used = store.get(LS_CHECKS, 0);
+  if (!price || price <= 0) {
+    html += `<p class="mt-2 text-slate-400">${esc(t('enterPrice'))}</p>`;
+    if (limited) html += `<p class="mt-1 text-xs text-sky-300">${Math.max(0, RADAR_FREE_CHECKS - used)} ${esc(t('checksLeft'))}</p>`;
+  } else if (limited && used >= RADAR_FREE_CHECKS && price !== state.lastChecked) {
+    html += `<div class="mt-3 rounded-lg border border-emerald-700 bg-emerald-950/50 p-3"><p class="text-sm text-emerald-200">${esc(t('checksOut'))}</p>
+      <button type="button" data-open-checkout class="mt-2 w-full rounded-xl bg-emerald-500 text-slate-950 font-bold py-2">${esc(t('checksCta'))}</button></div>`;
+    if (!state.paywallShown) { state.paywallShown = true; closeModals(); $('#checkoutMsg').classList.add('hidden'); openModal('#checkoutModal'); }
+  } else {
+    if (limited && price !== state.lastChecked) countCheck(price);
+    const ratio = price / fair;
+    const v = ratio <= 1.15 ? ['vGreen', 'vGreenTxt', 'border-emerald-600 bg-emerald-950/60 text-emerald-200']
+            : ratio <= 1.5 ? ['vYellow', 'vYellowTxt', 'border-amber-600 bg-amber-950/50 text-amber-200']
+            : ['vRed', 'vRedTxt', 'border-rose-600 bg-rose-950/60 text-rose-200'];
+    const pf = toForeign(price);
+    html += `<div class="mt-2 flex justify-between"><span class="text-slate-400">${esc(t('yourPrice'))}</span><span class="font-semibold">${fmtARS(price)}</span></div>
+      <div class="text-right text-xs text-slate-500">≈ ${fmtUSD(pf.usd)} · €${fmtNum(pf.eur)} · R$${fmtNum(pf.brl)}</div>
+      <div class="mt-3 rounded-lg border ${v[2]} p-3"><p class="font-bold">${esc(t(v[0]))} <span class="font-normal text-xs opacity-80">(${Math.round(ratio * 100)}%)</span></p><p class="text-sm mt-1">${esc(t(v[1]))}</p></div>`;
+  }
+  if (limited && price > 0 && price === state.lastChecked) html += `<p class="mt-2 text-xs text-sky-300">${Math.max(0, RADAR_FREE_CHECKS - store.get(LS_CHECKS, 0))} ${esc(t('checksLeft'))}</p>`;
+  $('#radarResult').innerHTML = html;
+  $('#calmText').textContent = L(h.calm);
+}
+
+/* ============================================================
+   PAYMENT SIMULATOR
+   ============================================================ */
+function renderPay() {
+  const fx = state.fx || FX_FALLBACK;
+  const ars = Math.max(0, parseFloat($('#payAmount').value) || 0);
+  const card = ars / fx.oficial.venta;
+  const cash = (ars * 0.9) / fx.blue.compra;
+  $('#payCardUsd').textContent = fmtUSD(card);
+  $('#payCashUsd').textContent = fmtUSD(cash);
+  $('#payCardSub').textContent = `${t('payCardSub')} (${fmtARS(fx.oficial.venta)})`;
+  $('#payCashSub').textContent = `${fmtARS(ars * 0.9)} · ${t('payCashSub')}`;
+  const diff = card - cash;
+  $('#paySaving').textContent = ars ? (diff >= 0 ? `${t('paySaveCash')} ${fmtUSD(diff)} (${Math.round(diff / card * 100)}%).` : `${t('paySaveCard')} ${fmtUSD(-diff)}.`) : '';
+}
+
+/* ============================================================
+   BA AFTER DARK
+   ============================================================ */
+function baHourNow() {
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Argentina/Buenos_Aires', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
+  const h = +parts.find(p => p.type === 'hour').value % 24, m = +parts.find(p => p.type === 'minute').value;
+  let x = h + m / 60;
+  if (x < 12) x += 24; // after midnight counts as the same night
+  return x;
+}
+function renderNight() {
+  const now = baHourNow();
+  $('#timeline').innerHTML = TIMELINE.map(b => {
+    const on = now >= b.from && now < b.to;
+    return `<li class="flex items-center gap-3 rounded-xl px-3 py-2 border ${on ? 'border-emerald-500 bg-emerald-950/50' : 'border-slate-800 bg-slate-950'}">
+      <span class="w-2.5 h-2.5 rounded-full ${b.color}"></span>
+      <span class="flex-1 text-sm">${esc(t(b.key))}</span>
+      <span class="text-xs text-slate-400 font-mono">${b.label}</span>
+      ${on ? `<span class="text-[10px] font-bold bg-emerald-500 text-slate-950 rounded px-1.5 py-0.5">${esc(t('nowLabel'))}</span>` : ''}
+    </li>`;
+  }).join('');
+  $('#nightFilters').innerHTML = FILTERS.map(f => `<button type="button" data-filter="${f.id}" class="shrink-0 px-3 py-1 rounded-full text-xs font-semibold border ${state.filter === f.id ? 'bg-sky-500 text-slate-950 border-sky-500' : 'border-slate-700 text-slate-300'}">${esc(t(f.key))}</button>`).join('');
+  const list = VENUES.filter(v => state.filter === 'all' || v.type === state.filter);
+  $('#venueList').innerHTML = list.map(v => {
+    const ars = round500(baseArs(v.usd));
+    const f = toForeign(ars);
+    const q = encodeURIComponent(`${v.maps || v.name}, Buenos Aires, Argentina`);
+    const dest = q;
+    const r = v.rating;
+    const ratingHtml = r ? `<div class="mt-2 flex items-center gap-2 text-xs"><span class="relative inline-block leading-none text-sm" aria-label="${r.stars} / 5"><span class="text-slate-700">★★★★★</span><span class="absolute inset-0 overflow-hidden text-amber-400" style="width:${(r.stars / 5 * 100).toFixed(0)}%">★★★★★</span></span><span class="font-semibold text-amber-300">${r.stars.toLocaleString(LOCALE[state.lang] || 'en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</span><span class="text-slate-400">${Number(r.count).toLocaleString(LOCALE[state.lang] || 'en-US')} ${esc(t('reviewsWord'))} · ${esc(t('ratingSrc'))} · ${esc(t('checkedOn'))} ${esc(fmtMonth(r.month))}</span></div>` : `<p class="mt-2 text-xs text-slate-400">${esc(t('noRating'))}</p>`;
+    const tag = t(FILTERS.find(x => x.id === v.type).key);
+    return `<li class="rounded-xl bg-slate-950 border border-slate-800 p-3">
+      <div class="flex justify-between gap-2">
+        <div class="min-w-0"><p class="font-semibold truncate">${esc(v.name)}</p><p class="text-xs text-slate-400">${esc(tag)} · ${esc(v.hood)} · ${esc(v.hours)}</p></div>
+        <div class="text-right shrink-0"><p class="font-semibold text-emerald-400">${fmtUSD(f.usd)}</p><p class="text-[11px] text-slate-500">${t('approx')} ${fmtARS(ars)}</p></div>
+      </div>
+      <p class="text-sm text-slate-300 mt-1">${esc(L(v.desc))}</p>
+      ${ratingHtml}
+      <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+        <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${q}" class="inline-flex items-center gap-1 text-sm text-amber-300 font-semibold">⭐ ${esc(t('reviewsBtn'))} →</a>
+        <a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${dest}" class="inline-flex items-center gap-1 text-sm text-sky-300 font-semibold">📍 ${esc(t('directions'))} →</a>
+      </div>
+    </li>`;
+  }).join('');
+  const locked = PREMIUM_MODULES.includes('afterdark') && !hasPass();
+  $('#venueList').classList.toggle('locked', locked);
+  $('#venueLock').classList.toggle('hidden', !locked);
+}
+
+/* ============================================================
+   STREET SMARTS & PHRASES
+   ============================================================ */
+function renderSmarts() {
+  $('#smartsList').innerHTML = SMARTS.map(s => `<details class="rounded-xl bg-slate-950 border border-slate-800">
+    <summary class="flex items-center gap-3 px-3 py-3"><span class="text-lg">${s.icon}</span><span class="flex-1 text-sm font-semibold">${esc(L(s.title))}</span><span class="chev text-slate-500">▾</span></summary>
+    <p class="px-3 pb-3 text-sm text-slate-300">${esc(L(s.body))}</p></details>`).join('');
+}
+function renderPhrases() {
+  $('#phraseList').innerHTML = PHRASES.map((p, i) => `<li class="rounded-xl bg-slate-950 border border-slate-800 p-3 flex items-center gap-3">
+    <div class="flex-1 min-w-0"><p class="font-semibold text-emerald-300">${esc(p.es)}</p><p class="text-xs text-slate-500 font-mono">${esc(p.say)}</p><p class="text-sm text-slate-300">${esc(L(p.tr))}</p></div>
+    <button type="button" data-speak="${i}" class="shrink-0 w-10 h-10 rounded-full bg-slate-800 text-lg" aria-label="Play">🔊</button></li>`).join('');
+}
+function speak(text) {
+  if (!('speechSynthesis' in window)) return;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'es-AR'; u.rate = 0.9;
+  const v = speechSynthesis.getVoices().find(x => /es[-_]AR/i.test(x.lang)) || speechSynthesis.getVoices().find(x => /^es/i.test(x.lang));
+  if (v) u.voice = v;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+
+/* ============================================================
+   PASS / MONETIZATION
+   ============================================================ */
+function renderPass() {
+  if (FREE_MODE) {
+    ['#passStatus','#promoBanner','#bottomBar','#passOffer'].forEach(sel => $(sel) && $(sel).classList.add('hidden'));
+    document.body.classList.remove('pb-28');
+    return;
+  }
+  const active = hasPass();
+  const box = $('#passStatus');
+  if (active) {
+    const d = new Date(state.pass.expires_at).toLocaleDateString(LOCALE[state.lang], { dateStyle: 'medium' });
+    box.textContent = `${t('passActive')} ${d}`; box.classList.remove('hidden');
+  } else if (state.pass && state.pass.expires_at) {
+    box.textContent = t('passExpired'); box.classList.remove('hidden');
+  } else box.classList.add('hidden');
+  $('#promoBanner').classList.toggle('hidden', active);
+  $('#bottomBar').classList.toggle('hidden', active);
+  document.body.classList.toggle('pb-28', !active);
+}
+
+function readRef() {
+  const raw = new URLSearchParams(location.search).get('ref');
+  if (raw && /^[A-Za-z0-9_-]{1,40}$/.test(raw)) store.set(LS_REF, { code: raw, at: Date.now() });
+  const saved = store.get(LS_REF, null);
+  // Keep a partner referral for 30 days.
+  state.ref = saved && Date.now() - saved.at < 30 * 864e5 ? saved.code : null;
+}
+
+function checkoutUrl() {
+  if (!POLAR_CHECKOUT_URL) return null;
+  try {
+    const u = new URL(POLAR_CHECKOUT_URL);
+    // Polar guarda reference_id en los datos del pedido; el webhook lo usa para la comisión del partner.
+    if (state.ref) u.searchParams.set('reference_id', state.ref);
+    return u.toString();
+  } catch { return null; }
+}
+
+async function rpcCheckPass(email, key) {
+  const call = apikey => fetch(PASS_CHECK_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey },
+    body: JSON.stringify({ email, key })
+  });
+  let res = await call(SUPABASE_PUBLISHABLE_KEY);
+  if (res.status === 401 || res.status === 403) res = await call(SUPABASE_ANON_KEY);
+  if (!res.ok) throw new Error('check ' + res.status);
+  return res.json(); // { active: boolean, expires_at?: string }
+}
+
+async function revalidatePass() {
+  const p = state.pass;
+  if (!p || !p.email || !p.key) return;
+  try {
+    const r = await rpcCheckPass(p.email, p.key);
+    state.pass = { ...p, active: !!r.active, expires_at: r.expires_at || p.expires_at, checked_at: new Date().toISOString() };
+    if (!r.active) state.pass.active = false;
+    store.set(LS_PASS, state.pass);
+    renderPass(); renderNight();
+  } catch { /* offline: keep the saved state until it expires */ }
+}
+
+function openModal(id) { $(id).classList.remove('hidden'); }
+function closeModals() { $$('#checkoutModal,#restoreModal').forEach(m => m.classList.add('hidden')); }
+
+/* ============================================================
+   RENDER & EVENTS
+   ============================================================ */
+function applyI18n() {
+  document.documentElement.lang = state.lang;
+  if ($('#passPrice')) $('#passPrice').textContent = `US$${PASS_PRICE_USD}`;
+  $$('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  $$('.lang-btn').forEach(b => {
+    b.className = 'lang-btn px-2.5 py-1 rounded-full text-xs font-semibold ' + (b.dataset.lang === state.lang ? 'bg-emerald-500 text-slate-950' : 'text-slate-400');
+  });
+  const rn = $('#refNote');
+  if (state.ref) { rn.textContent = `${t('refApplied')} ${state.ref}`; rn.classList.remove('hidden'); } else rn.classList.add('hidden');
+}
+function renderAll() {
+  applyI18n(); fillRadarSelects(); renderFx(); renderRadar(); renderPay(); renderNight(); renderSmarts(); renderPhrases(); renderPass();
+}
+
+document.addEventListener('click', e => {
+  const lb = e.target.closest('.lang-btn');
+  if (lb) { state.lang = lb.dataset.lang; store.set(LS_LANG, state.lang); renderAll(); return; }
+  const rb = e.target.closest('.rate-btn');
+  if (rb) { state.rate = rb.dataset.rate; store.set(LS_RATE, state.rate); renderFx(); renderRadar(); renderNight(); return; }
+  const fb = e.target.closest('[data-filter]');
+  if (fb) { state.filter = fb.dataset.filter; renderNight(); return; }
+  const sp = e.target.closest('[data-speak]');
+  if (sp) { speak(PHRASES[+sp.dataset.speak].es); return; }
+  if (e.target.closest('[data-open-checkout]')) { closeModals(); $('#checkoutMsg').classList.add('hidden'); openModal('#checkoutModal'); return; }
+  if (e.target.closest('[data-open-restore]')) { closeModals(); $('#restoreMsg').textContent = ''; openModal('#restoreModal'); return; }
+  if (e.target.closest('[data-close]') || e.target.id === 'checkoutModal' || e.target.id === 'restoreModal') { closeModals(); return; }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModals(); });
+
+$('#goCheckout').addEventListener('click', () => {
+  const url = checkoutUrl();
+  if (!url) { $('#checkoutMsg').classList.remove('hidden'); return; }
+  window.location.href = url;
+});
+
+$('#restoreForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const email = $('#restoreEmail').value.trim().toLowerCase();
+  const key = $('#restoreKey').value.trim();
+  const msg = $('#restoreMsg'), btn = $('#restoreBtn');
+  if (!email || !key) return;
+  btn.disabled = true; msg.className = 'mt-2 text-sm text-slate-300'; msg.textContent = t('restoreChecking');
+  try {
+    const r = await rpcCheckPass(email, key);
+    if (r && r.active) {
+      state.pass = { email, key, active: true, expires_at: r.expires_at, checked_at: new Date().toISOString() };
+      store.set(LS_PASS, state.pass);
+      const d = new Date(r.expires_at).toLocaleDateString(LOCALE[state.lang], { dateStyle: 'medium' });
+      msg.className = 'mt-2 text-sm text-emerald-300'; msg.textContent = `${t('restoreOk')} ${d} 🎉`;
+      renderPass(); renderNight();
+      setTimeout(closeModals, 1400);
+    } else {
+      msg.className = 'mt-2 text-sm text-rose-300'; msg.textContent = t('restoreNo');
+    }
+  } catch {
+    msg.className = 'mt-2 text-sm text-amber-300'; msg.textContent = t('restoreErr');
+  } finally { btn.disabled = false; }
+});
+
+['#radarCat', '#radarHood'].forEach(s => $(s).addEventListener('change', renderRadar));
+$('#radarPrice').addEventListener('input', renderRadar);
+$('#payAmount').addEventListener('input', renderPay);
+if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => {};
+$('#year').textContent = new Date().getFullYear();
+
+readRef();
+$('#radarHood').innerHTML = ''; // filled by renderAll
+loadFx();
+if (!FREE_MODE) revalidatePass();
+setInterval(renderNight, 60000);
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
+</script>
+</body>
+</html>
