@@ -5,7 +5,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 // La app llama acá (POST { email, key }) y recibe { active, expires_at }.
 // Secretos: POLAR_ORG_ID (ID de tu organización en Polar, obligatorio)
 //           POLAR_BENEFIT_ID (opcional, el beneficio License Key del pase)
-//           PASS_DAYS (opcional, por defecto 30; solo si la clave no trae vencimiento)
+//           PASS_DAYS (opcional, por defecto 7; solo si la clave no trae vencimiento)
 //           POLAR_API_BASE (opcional; https://sandbox-api.polar.sh para pruebas)
 // verify_jwt: false (la app no tiene usuarios; esto solo responde sí o no).
 
@@ -14,7 +14,7 @@ const supabase = createClient(
   Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
 );
 const API = (Deno.env.get("POLAR_API_BASE") ?? "https://api.polar.sh").replace(/\/$/, "");
-const PASS_DAYS = Number(Deno.env.get("PASS_DAYS") ?? "30") || 30;
+const PASS_DAYS = Number(Deno.env.get("PASS_DAYS") ?? "7") || 7;
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",

@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="BA FairPrice">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="claude:search" content="A dark, mobile-first travel helper for visitors to Buenos Aires. It shows live Dollar Blue and official exchange rates, checks whether a quoted price is fair for a neighborhood, compares paying by card or cash, and lists nightlife, street-scam tips and Spanish survival phrases in four languages.">
+<meta name="claude:search" content="A dark, mobile-first travel helper for visitors to Buenos Aires. It shows live Dollar Blue, MEP and official exchange rates, finds places on Google Maps, checks whether a quoted price or a restaurant bill is fair, compares paying by card or cash, explains airport transfers with dated prices, lists emergency numbers, holidays, nightlife, parrillas and tango, street-scam tips and Spanish survival phrases in four languages.">
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
   html,body{background:#020617}
@@ -53,10 +53,14 @@
   </div>
   <nav class="max-w-xl mx-auto px-4 pb-2 flex gap-2 overflow-x-auto no-scrollbar text-xs">
     <a href="#fx" class="shrink-0 px-3 py-1 rounded-full bg-slate-900 border border-slate-800" data-i18n="navFx"></a>
+    <a href="#find" class="shrink-0 px-3 py-1 rounded-full bg-slate-900 border border-slate-800" data-i18n="navFind"></a>
     <a href="#radar" class="shrink-0 px-3 py-1 rounded-full bg-slate-900 border border-slate-800" data-i18n="navRadar"></a>
+    <a href="#bill" class="shrink-0 px-3 py-1 rounded-full bg-slate-900 border border-slate-800" data-i18n="navBill"></a>
     <a href="#pay" class="shrink-0 px-3 py-1 rounded-full bg-slate-900 border border-slate-800" data-i18n="navPay"></a>
+    <a href="#airport" class="shrink-0 px-3 py-1 rounded-full bg-slate-900 border border-slate-800" data-i18n="navAirport"></a>
     <a href="#night" class="shrink-0 px-3 py-1 rounded-full bg-slate-900 border border-slate-800" data-i18n="navNight"></a>
     <a href="#smarts" class="shrink-0 px-3 py-1 rounded-full bg-slate-900 border border-slate-800" data-i18n="navSmarts"></a>
+    <a href="#sos" class="shrink-0 px-3 py-1 rounded-full bg-rose-950 border border-rose-800 text-rose-200" data-i18n="navSos"></a>
     <a href="#phrases" class="shrink-0 px-3 py-1 rounded-full bg-slate-900 border border-slate-800" data-i18n="navPhrases"></a>
   </nav>
 </header>
@@ -66,12 +70,23 @@
   <!-- Pass status -->
   <div id="passStatus" class="hidden rounded-2xl border border-emerald-700 bg-emerald-950/50 px-4 py-3 text-sm text-emerald-200"></div>
 
+  <!-- Today in BA -->
+  <section id="today" class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
+    <div class="flex items-center justify-between gap-2">
+      <h2 class="font-semibold text-sky-300 text-sm" data-i18n="todayTitle"></h2>
+      <span id="todayClock" class="text-xs text-slate-400 font-mono"></span>
+    </div>
+    <p id="todayText" class="text-sm text-slate-200 mt-1"></p>
+    <p id="todayNext" class="text-xs text-slate-400 mt-1"></p>
+  </section>
+
   <!-- 2. FX -->
   <section id="fx" class="rounded-2xl bg-slate-900 border border-slate-800 p-4 scroll-mt-28">
     <div class="flex items-center justify-between mb-3">
       <h2 class="font-semibold text-sky-300" data-i18n="fxTitle"></h2>
       <div class="flex bg-slate-950 rounded-full p-1 border border-slate-800 text-xs" role="group">
         <button type="button" class="rate-btn px-3 py-1 rounded-full font-semibold" data-rate="blue">Blue</button>
+        <button type="button" class="rate-btn px-3 py-1 rounded-full font-semibold" data-rate="mep">MEP</button>
         <button type="button" class="rate-btn px-3 py-1 rounded-full font-semibold" data-rate="oficial">BCRA</button>
       </div>
     </div>
@@ -87,12 +102,33 @@
         <p class="text-[11px] text-slate-500" id="fxOfSub"></p>
       </div>
     </div>
+    <div class="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 mt-3 flex justify-between items-baseline text-sm"><span class="text-slate-400" data-i18n="fxMep"></span><span id="fxMepVal" class="font-semibold text-amber-300">—</span></div>
     <div class="grid grid-cols-2 gap-3 mt-3 text-sm">
       <div class="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2"><span class="text-slate-400">1 EUR ≈ </span><span id="fxEur" class="font-semibold">—</span></div>
       <div class="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2"><span class="text-slate-400">1 BRL ≈ </span><span id="fxBrl" class="font-semibold">—</span></div>
     </div>
     <p class="text-[11px] text-slate-500 mt-3" id="fxStatus"></p>
     <p class="text-[11px] text-slate-500 mt-1" data-i18n="fxHint"></p>
+    <p class="text-[11px] text-slate-500 mt-1" data-i18n="fxAuto"></p>
+  </section>
+
+
+  <!-- Find a place -->
+  <section id="find" class="rounded-2xl bg-slate-900 border border-slate-800 p-4 scroll-mt-28">
+    <h2 class="font-semibold text-emerald-300" data-i18n="findTitle"></h2>
+    <p class="text-xs text-slate-400 mb-3" data-i18n="findSub"></p>
+    <form id="findForm" class="flex gap-2">
+      <input id="findInput" type="search" enterkeyhint="search" autocomplete="off" class="flex-1 min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100" data-i18n-ph="findPh">
+      <button type="submit" class="shrink-0 rounded-lg bg-emerald-500 text-slate-950 font-bold px-3 text-sm">🔎</button>
+    </form>
+    <div class="flex gap-2 mt-2">
+      <a id="findGo" href="https://www.google.com/maps" target="_blank" rel="noopener" class="flex-1 text-center rounded-xl bg-emerald-500 text-slate-950 font-bold py-2 text-sm" data-i18n="findBtn"></a>
+      <button type="button" id="findTaxi" class="flex-1 rounded-xl border border-slate-600 py-2 text-sm" data-i18n="findTaxi"></button>
+    </div>
+    <p id="findMsg" class="hidden mt-2 text-xs text-amber-300"></p>
+    <div id="findResults" class="mt-3"></div>
+    <p class="text-xs text-slate-400 mt-3 mb-2" data-i18n="findQuick"></p>
+    <div id="findQuick" class="flex flex-wrap gap-2"></div>
   </section>
 
   <!-- 3. Rip-Off Radar -->
@@ -111,10 +147,40 @@
       <input id="radarPrice" type="number" inputmode="numeric" min="0" step="100" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-lg text-slate-100" placeholder="ARS">
     </label>
     <div id="radarResult" class="mt-3 rounded-xl border border-slate-800 bg-slate-950 p-3 text-sm"></div>
+    <p id="refNoteRadar" class="text-[11px] text-slate-500 mt-2"></p>
     <div class="mt-3 rounded-xl border border-sky-900 bg-sky-950/40 p-3">
       <p class="text-xs font-semibold text-sky-300 mb-1" data-i18n="calmTitle"></p>
       <p id="calmText" class="text-sm text-slate-300"></p>
     </div>
+  </section>
+
+
+  <!-- Bill check -->
+  <section id="bill" class="rounded-2xl bg-slate-900 border border-slate-800 p-4 scroll-mt-28">
+    <h2 class="font-semibold text-sky-300" data-i18n="billTitle"></h2>
+    <p class="text-xs text-slate-400 mb-3" data-i18n="billSub"></p>
+    <label class="block text-xs text-slate-400"><span data-i18n="billFood"></span>
+      <input id="billFood" type="number" inputmode="numeric" min="0" step="1000" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-lg text-slate-100" placeholder="ARS">
+    </label>
+    <div class="grid grid-cols-3 gap-2 mt-3">
+      <label class="text-xs text-slate-400"><span data-i18n="billCover"></span>
+        <input id="billCover" type="number" inputmode="numeric" min="0" step="100" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-2 text-slate-100" placeholder="0">
+      </label>
+      <label class="text-xs text-slate-400"><span data-i18n="billPeople"></span>
+        <input id="billPeople" type="number" inputmode="numeric" min="1" step="1" value="2" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-2 text-slate-100">
+      </label>
+      <label class="text-xs text-slate-400"><span data-i18n="billKids"></span>
+        <input id="billKids" type="number" inputmode="numeric" min="0" step="1" value="0" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-2 text-slate-100">
+      </label>
+    </div>
+    <div id="billResult" class="mt-3 rounded-xl border border-slate-800 bg-slate-950 p-3 text-sm space-y-1"></div>
+    <ul class="mt-3 space-y-2 text-sm text-slate-300">
+      <li>📋 <span data-i18n="billRule1"></span></li>
+      <li>💧 <span data-i18n="billRule2"></span></li>
+      <li>💵 <span data-i18n="billRule3"></span></li>
+      <li>☎️ <span data-i18n="billRule4"></span> <a href="tel:147" class="text-sky-300 font-semibold underline" data-i18n="billCall"></a></li>
+    </ul>
+    <p class="text-[11px] text-slate-500 mt-2" data-i18n="billLaw"></p>
   </section>
 
   <!-- 4. Payment simulator -->
@@ -140,8 +206,21 @@
     <ul class="mt-3 space-y-2 text-sm text-slate-300">
       <li>✅ <span data-i18n="payTip1"></span></li>
       <li>🚇 <span data-i18n="payTip2"></span></li>
+      <li>💱 <span data-i18n="payTip3"></span></li>
+      <li>🏧 <span data-i18n="payTip4"></span></li>
+      <li>🏦 <span data-i18n="payTip5"></span></li>
       <li class="text-amber-300">⚠️ <span data-i18n="payWarn"></span></li>
     </ul>
+  </section>
+
+
+  <!-- Airport -->
+  <section id="airport" class="rounded-2xl bg-slate-900 border border-slate-800 p-4 scroll-mt-28">
+    <h2 class="font-semibold text-emerald-300" data-i18n="airTitle"></h2>
+    <p class="text-xs text-slate-400 mb-3" data-i18n="airSub"></p>
+    <p class="rounded-xl border border-amber-700 bg-amber-950/40 p-3 text-sm text-amber-200 mb-3">⚠️ <span data-i18n="airWarn"></span></p>
+    <ul id="airList" class="space-y-2"></ul>
+    <p id="airChecked" class="text-[11px] text-slate-500 mt-3"></p>
   </section>
 
   <!-- 5. BA After Dark -->
@@ -167,6 +246,22 @@
   <section id="smarts" class="rounded-2xl bg-slate-900 border border-slate-800 p-4 scroll-mt-28">
     <h2 class="font-semibold text-sky-300 mb-3" data-i18n="smartsTitle"></h2>
     <div id="smartsList" class="space-y-2"></div>
+  </section>
+
+
+  <!-- SOS -->
+  <section id="sos" class="rounded-2xl bg-slate-900 border border-rose-900 p-4 scroll-mt-28">
+    <h2 class="font-semibold text-rose-300" data-i18n="sosTitle"></h2>
+    <p class="text-xs text-slate-400 mb-3" data-i18n="sosSub"></p>
+    <div id="sosGrid" class="grid grid-cols-2 gap-2"></div>
+    <ul id="sosMore" class="mt-3 space-y-2"></ul>
+    <div class="flex gap-2 mt-3">
+      <a target="_blank" rel="noopener" class="flex-1 text-center rounded-xl border border-slate-600 py-2 text-sm" data-quick="farmacia" data-i18n="qPharmacy"></a>
+      <a target="_blank" rel="noopener" class="flex-1 text-center rounded-xl border border-slate-600 py-2 text-sm" data-quick="hospital guardia" data-i18n="qHospital"></a>
+    </div>
+    <p class="mt-3 text-sm text-slate-300">🏥 <span data-i18n="sosHealth"></span></p>
+    <p class="mt-2 text-sm text-slate-300">🚰 <span data-i18n="sosWater"></span></p>
+    <p class="text-[11px] text-slate-500 mt-2" data-i18n="sosSrc"></p>
   </section>
 
   <!-- 7. Phrases -->
@@ -247,6 +342,17 @@
   </form>
 </div>
 
+<!-- Taxi card -->
+<div id="taxiModal" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+  <div class="w-full max-w-lg rounded-2xl bg-white text-slate-950 p-6 text-center">
+    <p class="text-xl font-semibold">Por favor, lléveme a:</p>
+    <p class="text-xs text-slate-500" data-i18n="taxiTitle"></p>
+    <p id="taxiText" class="text-4xl font-extrabold mt-4 break-words leading-tight"></p>
+    <p class="text-sm text-slate-500 mt-6" data-i18n="taxiHint"></p>
+    <button type="button" data-close class="mt-4 w-full rounded-xl bg-slate-900 text-white font-bold py-3" aria-label="Close">OK</button>
+  </div>
+</div>
+
 <script>
 /* ============================================================
    CONFIG — edit these
@@ -255,11 +361,12 @@
 const POLAR_CHECKOUT_URL = '';
 // Precio y duración del pase que se muestran en la app. Tienen que coincidir con el producto en Polar.
 const PASS_PRICE_USD = 10;
-const PASS_DAYS = 30;
-// FREE_MODE = true: todo gratis, sin pase ni banners. Ponelo en false cuando quieras cobrar.
+const PASS_DAYS = 7;
+// FREE_MODE = true: todo gratis, sin límite, sin pase ni banners. Ponelo en false cuando quieras cobrar: ahí se activan el límite de usos gratis, los banners y el pase.
 const FREE_MODE = true;
-// Chequeos gratis del Rip-Off Radar por dispositivo. Después aparece la oferta del pase. 0 = sin límite.
-const RADAR_FREE_CHECKS = 8;
+// Usos gratis por dispositivo cuando FREE_MODE = false: cada chequeo del Rip-Off Radar y cada búsqueda de lugares gasta uno.
+// Después aparece la oferta del pase. 0 = sin límite. Chequeo de cuenta, aeropuerto, SOS y consejos no gastan usos.
+const FREE_USES = 15;
 
 const SUPABASE_URL = 'https://cxbtabxfvbkqrnhjdnnv.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_d8iOE1t5eIATEIX7Zo7Izw_GfoJv08U';
@@ -273,7 +380,8 @@ const PASS_CHECK_URL = 'https://cxbtabxfvbkqrnhjdnnv.supabase.co/functions/v1/po
 const PREMIUM_MODULES = FREE_MODE ? [] : ['afterdark'];
 
 // Fallback rates (ARS per unit) used only if DolarApi and the local cache both fail.
-const FX_FALLBACK = { blue: { compra: 1670, venta: 1690 }, oficial: { compra: 1600, venta: 1650 }, usdToEur: 0.86, usdToBrl: 5.4 };
+// Valores de respaldo tomados de un foro de TripAdvisor del 7/11/2026; solo se usan si DolarApi y la copia guardada fallan.
+const FX_FALLBACK = { blue: { compra: 1535, venta: 1555 }, oficial: { compra: 1520, venta: 1570 }, mep: { compra: 1560, venta: 1588 }, usdToEur: 0.86, usdToBrl: 5.4 };
 
 const LS_FX = 'ba_fairprice_fx_v1';
 const LS_LANG = 'ba_fairprice_lang_v1';
@@ -448,6 +556,207 @@ const I18N = {
   }
 };
 
+// Textos nuevos (25/12/2026). Se suman a I18N y pisan los que tienen la misma clave.
+const I18N_X = {
+  en: {
+    navFind: '🔎 Find', navBill: '🧾 Bill check', navAirport: '✈️ Airport', navSos: '🆘 SOS',
+    nightTitle: '🌙 BA After Dark: eat, drink, dance',
+    fxHint: 'Blue = what exchange houses pay for your cash dollars. MEP = close to what foreign Visa and Mastercard cards get (it varies by bank). BCRA = the official bank rate. Prices in the app use the rate you pick.',
+    fxMep: 'MEP (≈ foreign cards)', fxAuto: 'Refreshes by itself every 10 minutes while the app is open.',
+    payCardSub: 'at the MEP rate, like most foreign cards',
+    payTip3: 'Always pay in pesos. If the card machine offers to charge you in your home currency, say no: that conversion is worse.',
+    payTip4: 'ATMs charge high fees and give small amounts per withdrawal. Use them only as a backup.',
+    payTip5: 'Western Union and exchange houses are closed on weekends and holidays, and branches can run out of cash, so change money early in the week.',
+    perk1: 'Unlimited price checks and place searches',
+    checksLeft: 'free uses left', checksOut: 'You used your free price checks and searches. Get the Trip Pass for unlimited use.',
+    todayTitle: 'Today in Buenos Aires',
+    todayHoliday: 'Public holiday ({name}): banks, exchange houses and Western Union are closed. Malls and most restaurants are open.',
+    todaySunday: 'Sunday: banks, exchange houses and Western Union are closed. Malls are open, and the San Telmo street fair is on.',
+    todaySaturday: 'Saturday: banks are closed and some shops close early. Change money on a weekday if you can.',
+    todayWeekday: 'Weekday: banks open 10:00–15:00. Exchange houses and Western Union close on weekends, so change money before Saturday.',
+    nextHoliday: 'Next public holiday:', holidaySrc: '2027 holidays as published by Ámbito on 23 Dec 2026; the official list is not out yet.',
+    findTitle: '🔎 Find a place', findSub: 'Type anything: an address, a pharmacy, a restaurant. It opens Google Maps near you. Below you also see what this app has about it.',
+    findPh: 'e.g. pharmacy, Florida 100, Don Julio', findBtn: 'Search on Google Maps', findQuick: 'Quick searches', findInApp: 'In this app',
+    findTaxi: 'Show to the taxi driver', taxiTitle: 'Please take me to:', taxiHint: 'Show this screen to the driver.', findEmpty: 'Type what you are looking for first.',
+    qPharmacy: '💊 Pharmacy', qExchange: '💱 Exchange house', qWU: '🏦 Western Union', qAtm: '🏧 ATM', qMarket: '🛒 Supermarket', qHospital: '🏥 Emergency room', qSubte: '🚇 Subte station', qIce: '🍦 Ice cream', qParrilla: '🥩 Parrilla', qPolice: '👮 Tourist police',
+    billTitle: '🧾 Restaurant bill check', billSub: 'Check the bill before you pay. Buenos Aires law says what the table charge must include.',
+    billFood: 'Food and drinks (ARS)', billCover: 'Cubierto per person (ARS)', billPeople: 'People', billKids: 'Children under 12',
+    billTotal: 'Bill total', billTip: 'Suggested tip, 10% in cash', billGrand: 'You pay in total',
+    billRule1: 'The cubierto (table charge) must be announced, with its price, at the entrance and on the menu.',
+    billRule2: 'It must include at least 250 ml of drinking water per person, bread, a gluten-free option and low-sodium salt. Children under 12 do not pay it.',
+    billRule3: 'Menu prices must be the final price in pesos. If they take dollars, they must show the peso equivalent. Ask the rate before you pay in dollars.',
+    billRule4: 'Something wrong? Call 147, the City consumer protection line.', billLaw: 'City of Buenos Aires Laws 4,407 and 4,827.', billCall: 'Call 147',
+    airTitle: '✈️ Airport to the city', airSub: 'Ezeiza (EZE) is 45 to 90 minutes from the city by car. Aeroparque (AEP) is next to Palermo.',
+    airWarn: 'Ignore people inside arrivals offering "taxi, taxi". Use the official counters or the app pickup points.',
+    airChecked: 'Prices read on the official websites on {date}. They change often, so confirm before you pay.',
+    airTaxi: 'Taxi Ezeiza Oficial', airTaxiTxt: 'Counter in arrivals, open 24 hours. You pay at the counter in pesos, dollars, euros or by card.',
+    airTL: 'Tienda León bus', airTLTxt: 'Minibus from Ezeiza to its terminal in the city. Cheaper on its website than at the counter.',
+    airApps: 'Uber, Cabify, DiDi', airAppsTxt: 'Signposted pickup points outside arrivals, charged to your card. At Ezeiza, Uber and DiDi wait in front of the terminal and Cabify behind former Terminal A, door I.',
+    airBus: 'Bus line 8', airBusTxt: 'The cheapest and slowest option: just over an hour to Plaza de Mayo. Pay with a contactless card or SUBE. The stop is at Terminal C.',
+    airAep: 'From Aeroparque', airAepTxt: 'Apps have an official pickup stop at international arrivals. Taxis and Tienda León are there too.',
+    airCity: 'to the city', airToAep: 'Ezeiza to Aeroparque', airWeb: 'website', airCounter: 'counter', airMap: 'Map',
+    sosTitle: '🆘 Emergencies & help', sosSub: 'Tap a number to call.',
+    sos911: 'Emergencies and police', sos107: 'Ambulance (SAME, free)', sos100: 'Fire brigade', sos103: 'Civil defense',
+    sosTourPolice: 'Tourist Police Station', sosTourPoliceTxt: 'Officers speak English and Portuguese, among other languages.',
+    sosOmb: 'Tourist Ombudsman', sosOmbTxt: 'For complaints as a tourist. In La Boca, daily 10:00–18:00.',
+    sosLine: 'Tourist assistance line',
+    sosHealth: 'Public hospital emergency rooms (guardia) are free. Planned care is charged to foreigners without an Argentine ID. Argentina asks visitors to carry travel health insurance.',
+    sosWater: 'Tap water is drinkable in the city. Power is 220 V, with type C and I plugs.',
+    sosSrc: 'Sources: City of Buenos Aires tourism website and the Spanish Consulate in Buenos Aires.',
+    refSet: 'Reference prices set in {date}. They follow the live Blue rate.', refOld: 'These reference prices are more than 3 months old, so take them as a rough guide.',
+    infoChecked: 'info checked', free: 'Free', priceFrom: 'from', showWord: 'show',
+    fFood: 'Parrilla', fCafe: 'Café', fPena: 'Peña/Folk'
+  },
+  pt: {
+    navFind: '🔎 Buscar', navBill: '🧾 Conta', navAirport: '✈️ Aeroporto', navSos: '🆘 SOS',
+    nightTitle: '🌙 BA After Dark: comer, beber, dançar',
+    fxHint: 'Blue = o que as casas de câmbio pagam pelos seus dólares em espécie. MEP = perto do que recebem os cartões Visa e Mastercard estrangeiros (varia por banco). BCRA = cotação oficial. Os preços do app usam a cotação escolhida.',
+    fxMep: 'MEP (≈ cartões estrangeiros)', fxAuto: 'Atualiza sozinho a cada 10 minutos com o app aberto.',
+    payCardSub: 'na cotação MEP, como a maioria dos cartões estrangeiros',
+    payTip3: 'Pague sempre em pesos. Se a maquininha oferecer cobrar na sua moeda, diga não: essa conversão é pior.',
+    payTip4: 'Os caixas eletrônicos cobram tarifas altas e liberam pouco por saque. Use só como reserva.',
+    payTip5: 'A Western Union e as casas de câmbio fecham nos fins de semana e feriados, e as agências podem ficar sem dinheiro. Troque no começo da semana.',
+    perk1: 'Consultas de preço e buscas de lugares ilimitadas',
+    checksLeft: 'usos grátis restantes', checksOut: 'Você usou suas consultas e buscas grátis. Pegue o Passe para uso ilimitado.',
+    todayTitle: 'Hoje em Buenos Aires',
+    todayHoliday: 'Feriado ({name}): bancos, casas de câmbio e Western Union fechados. Shoppings e a maioria dos restaurantes abertos.',
+    todaySunday: 'Domingo: bancos, casas de câmbio e Western Union fechados. Shoppings abertos, e tem a feira de San Telmo.',
+    todaySaturday: 'Sábado: bancos fechados e algumas lojas fecham cedo. Se puder, troque dinheiro num dia útil.',
+    todayWeekday: 'Dia útil: bancos abrem das 10h às 15h. Casas de câmbio e Western Union fecham no fim de semana, então troque antes de sábado.',
+    nextHoliday: 'Próximo feriado:', holidaySrc: 'Feriados de 2027 segundo o Ámbito (23/12/2026); a lista oficial ainda não saiu.',
+    findTitle: '🔎 Buscar um lugar', findSub: 'Digite o que quiser: um endereço, uma farmácia, um restaurante. Abre o Google Maps perto de você. Embaixo aparece também o que o app tem sobre isso.',
+    findPh: 'ex.: farmácia, Florida 100, Don Julio', findBtn: 'Buscar no Google Maps', findQuick: 'Buscas rápidas', findInApp: 'Neste app',
+    findTaxi: 'Mostrar ao taxista', taxiTitle: 'Por favor, me leve a:', taxiHint: 'Mostre esta tela ao motorista.', findEmpty: 'Primeiro digite o que você procura.',
+    qPharmacy: '💊 Farmácia', qExchange: '💱 Casa de câmbio', qWU: '🏦 Western Union', qAtm: '🏧 Caixa eletrônico', qMarket: '🛒 Supermercado', qHospital: '🏥 Pronto-socorro', qSubte: '🚇 Estação de metrô', qIce: '🍦 Sorvete', qParrilla: '🥩 Parrilla', qPolice: '👮 Polícia turística',
+    billTitle: '🧾 Conferir a conta do restaurante', billSub: 'Confira a conta antes de pagar. A lei de Buenos Aires diz o que o couvert precisa incluir.',
+    billFood: 'Comida e bebida (ARS)', billCover: 'Cubierto por pessoa (ARS)', billPeople: 'Pessoas', billKids: 'Crianças até 12 anos',
+    billTotal: 'Total da conta', billTip: 'Gorjeta sugerida, 10% em dinheiro', billGrand: 'Você paga no total',
+    billRule1: 'O cubierto (couvert) precisa estar informado, com o preço, na entrada e no cardápio.',
+    billRule2: 'Tem que incluir pelo menos 250 ml de água potável por pessoa, pão, uma opção sem glúten e sal com pouco sódio. Menores de 12 anos não pagam.',
+    billRule3: 'Os preços do cardápio têm que ser o valor final em pesos. Se aceitam dólares, precisam mostrar o equivalente em pesos. Pergunte a cotação antes de pagar em dólar.',
+    billRule4: 'Algo errado? Ligue 147, a defesa do consumidor da Cidade.', billLaw: 'Leis 4.407 e 4.827 da Cidade de Buenos Aires.', billCall: 'Ligar 147',
+    airTitle: '✈️ Do aeroporto à cidade', airSub: 'Ezeiza (EZE) fica a 45–90 minutos da cidade de carro. Aeroparque (AEP) fica ao lado de Palermo.',
+    airWarn: 'Ignore quem oferece "taxi, taxi" dentro do desembarque. Use os balcões oficiais ou os pontos dos apps.',
+    airChecked: 'Preços lidos nos sites oficiais em {date}. Mudam com frequência, confirme antes de pagar.',
+    airTaxi: 'Taxi Ezeiza Oficial', airTaxiTxt: 'Balcão no desembarque, 24 horas. Paga-se no balcão em pesos, dólares, euros ou cartão.',
+    airTL: 'Ônibus Tienda León', airTLTxt: 'Micro-ônibus de Ezeiza até o terminal dela na cidade. Mais barato no site do que no balcão.',
+    airApps: 'Uber, Cabify, DiDi', airAppsTxt: 'Pontos de embarque sinalizados na saída do desembarque, cobrança no cartão. Em Ezeiza, Uber e DiDi esperam em frente ao terminal e Cabify atrás do antigo Terminal A, porta I.',
+    airBus: 'Ônibus linha 8', airBusTxt: 'A opção mais barata e mais lenta: pouco mais de uma hora até a Plaza de Mayo. Pague com cartão por aproximação ou SUBE. O ponto fica no Terminal C.',
+    airAep: 'Saindo do Aeroparque', airAepTxt: 'Os apps têm ponto oficial no desembarque internacional. Táxis e Tienda León também estão lá.',
+    airCity: 'até a cidade', airToAep: 'Ezeiza a Aeroparque', airWeb: 'site', airCounter: 'balcão', airMap: 'Mapa',
+    sosTitle: '🆘 Emergências e ajuda', sosSub: 'Toque num número para ligar.',
+    sos911: 'Emergências e polícia', sos107: 'Ambulância (SAME, grátis)', sos100: 'Bombeiros', sos103: 'Defesa civil',
+    sosTourPolice: 'Delegacia do Turista', sosTourPoliceTxt: 'Os policiais falam inglês e português, entre outros idiomas.',
+    sosOmb: 'Defensoria do Turista', sosOmbTxt: 'Para reclamações como turista. Em La Boca, todos os dias das 10h às 18h.',
+    sosLine: 'Linha de atendimento ao turista',
+    sosHealth: 'O pronto-socorro (guardia) dos hospitais públicos é grátis. O atendimento programado é cobrado de estrangeiros sem documento argentino. A Argentina pede que o visitante tenha seguro-viagem.',
+    sosWater: 'A água da torneira é potável na cidade. A energia é 220 V, com tomadas tipo C e I.',
+    sosSrc: 'Fontes: site de turismo da Cidade de Buenos Aires e Consulado da Espanha em Buenos Aires.',
+    refSet: 'Preços de referência definidos em {date}. Acompanham a cotação Blue ao vivo.', refOld: 'Estes preços de referência têm mais de 3 meses: use como guia aproximado.',
+    infoChecked: 'dados conferidos em', free: 'Grátis', priceFrom: 'desde', showWord: 'show',
+    fFood: 'Parrilla', fCafe: 'Café', fPena: 'Peña/Folclore'
+  },
+  es: {
+    navFind: '🔎 Buscar', navBill: '🧾 Cuenta', navAirport: '✈️ Aeropuerto', navSos: '🆘 SOS',
+    nightTitle: '🌙 BA After Dark: comer, tomar, bailar',
+    fxHint: 'Blue = lo que te pagan en una casa de cambio por tus dólares billete. MEP = parecido a lo que reciben las tarjetas Visa y Mastercard extranjeras (depende del banco). BCRA = cotización oficial. Los precios de la app usan la cotización que elijas.',
+    fxMep: 'MEP (≈ tarjetas extranjeras)', fxAuto: 'Se actualiza sola cada 10 minutos con la app abierta.',
+    payCardSub: 'a cotización MEP, como la mayoría de las tarjetas extranjeras',
+    payTip3: 'Pagá siempre en pesos. Si el posnet ofrece cobrarte en tu moneda, decí que no: esa conversión es peor.',
+    payTip4: 'Los cajeros cobran comisiones altas y dan poca plata por extracción. Usalos solo de respaldo.',
+    payTip5: 'Western Union y las casas de cambio cierran los fines de semana y feriados, y las sucursales se pueden quedar sin efectivo. Cambiá a principio de semana.',
+    perk1: 'Consultas de precio y búsquedas de lugares sin límite',
+    checksLeft: 'usos gratis restantes', checksOut: 'Usaste tus consultas y búsquedas gratis. Sacá el Pase para usarla sin límite.',
+    todayTitle: 'Hoy en Buenos Aires',
+    todayHoliday: 'Feriado ({name}): bancos, casas de cambio y Western Union cerrados. Shoppings y la mayoría de los restaurantes abren.',
+    todaySunday: 'Domingo: bancos, casas de cambio y Western Union cerrados. Los shoppings abren y hay feria en San Telmo.',
+    todaySaturday: 'Sábado: bancos cerrados y algunos comercios cierran temprano. Si podés, cambiá plata un día hábil.',
+    todayWeekday: 'Día hábil: los bancos abren de 10 a 15. Las casas de cambio y Western Union cierran el fin de semana, así que cambiá antes del sábado.',
+    nextHoliday: 'Próximo feriado:', holidaySrc: 'Feriados 2027 según Ámbito (23/12/2026); la lista oficial todavía no salió.',
+    findTitle: '🔎 Buscar un lugar', findSub: 'Escribí lo que quieras: una dirección, una farmacia, un restaurante. Abre Google Maps cerca tuyo. Abajo ves también lo que la app tiene sobre eso.',
+    findPh: 'ej.: farmacia, Florida 100, Don Julio', findBtn: 'Buscar en Google Maps', findQuick: 'Búsquedas rápidas', findInApp: 'En esta app',
+    findTaxi: 'Mostrarle al taxista', taxiTitle: 'Por favor, lléveme a:', taxiHint: 'Mostrale esta pantalla al chofer.', findEmpty: 'Primero escribí lo que buscás.',
+    qPharmacy: '💊 Farmacia', qExchange: '💱 Casa de cambio', qWU: '🏦 Western Union', qAtm: '🏧 Cajero', qMarket: '🛒 Supermercado', qHospital: '🏥 Guardia', qSubte: '🚇 Estación de subte', qIce: '🍦 Heladería', qParrilla: '🥩 Parrilla', qPolice: '👮 Policía turística',
+    billTitle: '🧾 Chequeo de la cuenta', billSub: 'Revisá la cuenta antes de pagar. La ley porteña dice qué tiene que incluir el cubierto.',
+    billFood: 'Comida y bebida (ARS)', billCover: 'Cubierto por persona (ARS)', billPeople: 'Personas', billKids: 'Menores de 12 años',
+    billTotal: 'Total de la cuenta', billTip: 'Propina sugerida, 10% en efectivo', billGrand: 'Pagás en total',
+    billRule1: 'El cubierto tiene que estar anunciado, con su precio, en la entrada y en la carta.',
+    billRule2: 'Tiene que incluir al menos 250 ml de agua potable por persona, pan, una opción sin gluten y sal baja en sodio. Los menores de 12 años no lo pagan.',
+    billRule3: 'Los precios de la carta tienen que ser el precio final en pesos. Si aceptan dólares, tienen que mostrar el equivalente en pesos. Preguntá la cotización antes de pagar en dólares.',
+    billRule4: '¿Algo mal? Llamá al 147, Defensa del Consumidor de la Ciudad.', billLaw: 'Leyes 4.407 y 4.827 de la Ciudad de Buenos Aires.', billCall: 'Llamar al 147',
+    airTitle: '✈️ Del aeropuerto a la ciudad', airSub: 'Ezeiza (EZE) está a 45–90 minutos de la ciudad en auto. Aeroparque (AEP) está al lado de Palermo.',
+    airWarn: 'Ignorá a los que te ofrecen "taxi, taxi" adentro del arribo. Usá los mostradores oficiales o los puntos de las apps.',
+    airChecked: 'Precios leídos en los sitios oficiales el {date}. Cambian seguido: confirmá antes de pagar.',
+    airTaxi: 'Taxi Ezeiza Oficial', airTaxiTxt: 'Mostrador en arribos, abierto las 24 horas. Se paga en el mostrador en pesos, dólares, euros o tarjeta.',
+    airTL: 'Bus Tienda León', airTLTxt: 'Minibus de Ezeiza a su terminal en la ciudad. Más barato por la web que en el mostrador.',
+    airApps: 'Uber, Cabify, DiDi', airAppsTxt: 'Puntos de encuentro señalizados a la salida de arribos, con cobro a la tarjeta. En Ezeiza, Uber y DiDi esperan enfrente de la terminal y Cabify detrás de la ex Terminal A, puerta I.',
+    airBus: 'Colectivo línea 8', airBusTxt: 'La opción más barata y más lenta: algo más de una hora hasta Plaza de Mayo. Se paga con tarjeta contactless o SUBE. La parada está en la Terminal C.',
+    airAep: 'Desde Aeroparque', airAepTxt: 'Las apps tienen una parada oficial en arribos internacionales. También hay taxis y Tienda León.',
+    airCity: 'a la ciudad', airToAep: 'Ezeiza a Aeroparque', airWeb: 'web', airCounter: 'mostrador', airMap: 'Mapa',
+    sosTitle: '🆘 Emergencias y ayuda', sosSub: 'Tocá un número para llamar.',
+    sos911: 'Emergencias y policía', sos107: 'Ambulancia (SAME, gratis)', sos100: 'Bomberos', sos103: 'Defensa civil',
+    sosTourPolice: 'Comisaría del Turista', sosTourPoliceTxt: 'Atienden en inglés y portugués, entre otros idiomas.',
+    sosOmb: 'Defensoría del Turista', sosOmbTxt: 'Para reclamos como turista. En La Boca, todos los días de 10 a 18.',
+    sosLine: 'Línea de atención al turista',
+    sosHealth: 'Las guardias de los hospitales públicos son gratis. La atención programada se cobra a extranjeros sin DNI. Argentina pide a los visitantes tener seguro de viaje.',
+    sosWater: 'El agua de la canilla es potable en la ciudad. La corriente es de 220 V, con enchufes tipo C e I.',
+    sosSrc: 'Fuentes: sitio de turismo de la Ciudad de Buenos Aires y Consulado de España en Buenos Aires.',
+    refSet: 'Precios de referencia fijados en {date}. Siguen la cotización Blue en vivo.', refOld: 'Estos precios de referencia tienen más de 3 meses: tomalos como guía aproximada.',
+    infoChecked: 'datos revisados en', free: 'Gratis', priceFrom: 'desde', showWord: 'show',
+    fFood: 'Parrilla', fCafe: 'Café', fPena: 'Peña/Folklore'
+  },
+  de: {
+    navFind: '🔎 Suchen', navBill: '🧾 Rechnung', navAirport: '✈️ Flughafen', navSos: '🆘 SOS',
+    nightTitle: '🌙 BA After Dark: essen, trinken, tanzen',
+    fxHint: 'Blue = was Wechselstuben für deine Bar-Dollar zahlen. MEP = ungefähr der Kurs, den ausländische Visa- und Mastercard-Karten bekommen (je nach Bank). BCRA = offizieller Kurs. Die Preise in der App nutzen den gewählten Kurs.',
+    fxMep: 'MEP (≈ ausländische Karten)', fxAuto: 'Aktualisiert sich alle 10 Minuten, solange die App offen ist.',
+    payCardSub: 'zum MEP-Kurs, wie bei den meisten ausländischen Karten',
+    payTip3: 'Immer in Pesos zahlen. Bietet das Kartenterminal deine Heimatwährung an, lehne ab: diese Umrechnung ist schlechter.',
+    payTip4: 'Geldautomaten verlangen hohe Gebühren und geben wenig pro Abhebung. Nur als Reserve nutzen.',
+    payTip5: 'Western Union und Wechselstuben haben am Wochenende und an Feiertagen zu, und Filialen haben manchmal kein Bargeld. Tausch lieber Anfang der Woche.',
+    perk1: 'Unbegrenzte Preis-Checks und Ortssuchen',
+    checksLeft: 'Gratis-Nutzungen übrig', checksOut: 'Deine Gratis-Checks und -Suchen sind aufgebraucht. Hol dir den Reisepass für unbegrenzte Nutzung.',
+    todayTitle: 'Heute in Buenos Aires',
+    todayHoliday: 'Feiertag ({name}): Banken, Wechselstuben und Western Union geschlossen. Einkaufszentren und die meisten Restaurants offen.',
+    todaySunday: 'Sonntag: Banken, Wechselstuben und Western Union geschlossen. Einkaufszentren offen, und in San Telmo ist Straßenmarkt.',
+    todaySaturday: 'Samstag: Banken geschlossen, manche Geschäfte schließen früh. Tausch Geld möglichst an einem Werktag.',
+    todayWeekday: 'Werktag: Banken öffnen 10–15 Uhr. Wechselstuben und Western Union haben am Wochenende zu, also vor Samstag tauschen.',
+    nextHoliday: 'Nächster Feiertag:', holidaySrc: 'Feiertage 2027 laut Ámbito (23.12.2026); die offizielle Liste ist noch nicht erschienen.',
+    findTitle: '🔎 Ort suchen', findSub: 'Gib ein, was du suchst: eine Adresse, eine Apotheke, ein Restaurant. Es öffnet Google Maps in deiner Nähe. Darunter siehst du, was die App dazu hat.',
+    findPh: 'z. B. Apotheke, Florida 100, Don Julio', findBtn: 'In Google Maps suchen', findQuick: 'Schnellsuche', findInApp: 'In dieser App',
+    findTaxi: 'Dem Taxifahrer zeigen', taxiTitle: 'Bitte bringen Sie mich zu:', taxiHint: 'Zeig diesen Bildschirm dem Fahrer.', findEmpty: 'Gib zuerst ein, was du suchst.',
+    qPharmacy: '💊 Apotheke', qExchange: '💱 Wechselstube', qWU: '🏦 Western Union', qAtm: '🏧 Geldautomat', qMarket: '🛒 Supermarkt', qHospital: '🏥 Notaufnahme', qSubte: '🚇 U-Bahn-Station', qIce: '🍦 Eisdiele', qParrilla: '🥩 Parrilla', qPolice: '👮 Touristenpolizei',
+    billTitle: '🧾 Restaurantrechnung prüfen', billSub: 'Prüf die Rechnung vor dem Zahlen. Das Gesetz von Buenos Aires legt fest, was das Gedeck enthalten muss.',
+    billFood: 'Essen und Getränke (ARS)', billCover: 'Cubierto pro Person (ARS)', billPeople: 'Personen', billKids: 'Kinder unter 12',
+    billTotal: 'Rechnungssumme', billTip: 'Empfohlenes Trinkgeld, 10% bar', billGrand: 'Du zahlst insgesamt',
+    billRule1: 'Das Cubierto (Gedeck) muss mit Preis am Eingang und auf der Karte angegeben sein.',
+    billRule2: 'Es muss mindestens 250 ml Trinkwasser pro Person, Brot, eine glutenfreie Option und natriumarmes Salz enthalten. Kinder unter 12 zahlen es nicht.',
+    billRule3: 'Die Preise auf der Karte müssen Endpreise in Pesos sein. Wer Dollar nimmt, muss den Peso-Betrag zeigen. Frag nach dem Kurs, bevor du in Dollar zahlst.',
+    billRule4: 'Stimmt etwas nicht? Ruf 147 an, den Verbraucherschutz der Stadt.', billLaw: 'Gesetze 4.407 und 4.827 der Stadt Buenos Aires.', billCall: '147 anrufen',
+    airTitle: '✈️ Vom Flughafen in die Stadt', airSub: 'Ezeiza (EZE) liegt mit dem Auto 45–90 Minuten von der Stadt. Aeroparque (AEP) liegt direkt neben Palermo.',
+    airWarn: 'Ignoriere Leute in der Ankunftshalle, die "Taxi, Taxi" anbieten. Nutze die offiziellen Schalter oder die App-Abholpunkte.',
+    airChecked: 'Preise am {date} auf den offiziellen Websites gelesen. Sie ändern sich oft, bitte vor dem Zahlen bestätigen.',
+    airTaxi: 'Taxi Ezeiza Oficial', airTaxiTxt: 'Schalter in der Ankunftshalle, 24 Stunden offen. Bezahlt wird am Schalter in Pesos, Dollar, Euro oder mit Karte.',
+    airTL: 'Bus Tienda León', airTLTxt: 'Minibus von Ezeiza zu seinem Terminal in der Stadt. Auf der Website günstiger als am Schalter.',
+    airApps: 'Uber, Cabify, DiDi', airAppsTxt: 'Ausgeschilderte Abholpunkte vor der Ankunftshalle, Zahlung per Karte. In Ezeiza warten Uber und DiDi vor dem Terminal, Cabify hinter dem ehemaligen Terminal A, Tür I.',
+    airBus: 'Buslinie 8', airBusTxt: 'Die günstigste und langsamste Option: gut eine Stunde bis zur Plaza de Mayo. Zahlung mit kontaktloser Karte oder SUBE. Haltestelle am Terminal C.',
+    airAep: 'Ab Aeroparque', airAepTxt: 'Die Apps haben einen offiziellen Abholpunkt in der internationalen Ankunft. Taxis und Tienda León gibt es dort auch.',
+    airCity: 'in die Stadt', airToAep: 'Ezeiza nach Aeroparque', airWeb: 'Website', airCounter: 'Schalter', airMap: 'Karte',
+    sosTitle: '🆘 Notfälle & Hilfe', sosSub: 'Tippe auf eine Nummer, um anzurufen.',
+    sos911: 'Notruf und Polizei', sos107: 'Rettungsdienst (SAME, kostenlos)', sos100: 'Feuerwehr', sos103: 'Zivilschutz',
+    sosTourPolice: 'Touristenpolizei', sosTourPoliceTxt: 'Die Beamten sprechen unter anderem Englisch und Portugiesisch.',
+    sosOmb: 'Ombudsstelle für Touristen', sosOmbTxt: 'Für Beschwerden als Tourist. In La Boca, täglich 10–18 Uhr.',
+    sosLine: 'Touristen-Hotline',
+    sosHealth: 'Die Notaufnahmen (guardia) öffentlicher Krankenhäuser sind kostenlos. Geplante Behandlungen werden Ausländern ohne argentinischen Ausweis berechnet. Argentinien verlangt von Besuchern eine Reisekrankenversicherung.',
+    sosWater: 'Leitungswasser ist in der Stadt trinkbar. Strom: 220 V, Stecker Typ C und I.',
+    sosSrc: 'Quellen: Tourismus-Website der Stadt Buenos Aires und Spanisches Konsulat in Buenos Aires.',
+    refSet: 'Referenzpreise festgelegt im {date}. Sie folgen dem Live-Blue-Kurs.', refOld: 'Diese Referenzpreise sind älter als 3 Monate, nimm sie als grobe Orientierung.',
+    infoChecked: 'Infos geprüft', free: 'Gratis', priceFrom: 'ab', showWord: 'Show',
+    fFood: 'Parrilla', fCafe: 'Café', fPena: 'Peña/Folk'
+  }
+};
+Object.keys(I18N_X).forEach(l => Object.assign(I18N[l], I18N_X[l]));
+
 /* ============================================================
    DATA
    ============================================================ */
@@ -521,46 +830,46 @@ const FILTERS = [
   { id: 'club', key: 'fClub' }, { id: 'tango', key: 'fTango' }, { id: 'jazz', key: 'fJazz' }
 ];
 
-// Venues from public city guides. Opening hours change, so check before launch. usd = typical spend (drink or entry), at the Blue rate.
+// Venues from public city guides. Hours and status checked 25/12/2026 (Wanderlog, Indie Hoy, Michelin, Herald, Songkick); 'to confirm' = sources disagree. usd = typical spend (drink or entry), at the Blue rate.
 // maps = name Google Maps uses for the place. rating = Google stars and review count as shown on Wanderlog on that month; null = no reliable figure found.
 const VENUES = [
-  { name: 'Florería Atlántico', maps: 'Florería Atlántico, Arroyo 872', type: 'speakeasy', hood: 'Retiro', usd: 14, hours: '19:00–03:00',
+  { name: 'Florería Atlántico', maps: 'Florería Atlántico, Arroyo 872', type: 'speakeasy', hood: 'Retiro', usd: 14, hours: 'Mon–Fri 11:00–01:30 · Sat–Sun from 16:00 · to confirm', checked: '2026-12',
     rating: { stars: 4.3, count: 8028, month: '2026-12' },
     desc: { en: 'At street level it is a real flower and wine shop; down the stairs is a cocktail bar with a grill, a regular in the World\'s 50 Best Bars rankings. Creative cocktails with local ingredients. Book ahead on weekends.',
       pt: 'No térreo é uma floricultura e loja de vinhos de verdade; descendo a escada há um bar de drinques com parrilla, presença frequente no ranking World\'s 50 Best Bars. Drinques autorais com ingredientes locais. Reserve nos fins de semana.',
       es: 'A la calle es una florería y vinoteca de verdad; bajando la escalera hay un bar de tragos con parrilla, habitué del ranking World\'s 50 Best Bars. Tragos de autor con ingredientes locales. Reservá los fines de semana.',
       de: 'Ebenerdig ein echter Blumen- und Weinladen, unten über die Treppe eine Cocktailbar mit Grill, regelmäßig in der Liste World\'s 50 Best Bars. Kreative Cocktails mit lokalen Zutaten. Am Wochenende reservieren.' } },
-  { name: 'Harrison Speakeasy', maps: 'Nicky Harrison, Malabia 1764', type: 'speakeasy', hood: 'Palermo', usd: 13, hours: '21:00–03:00',
+  { name: 'Harrison Speakeasy', maps: 'Nicky Harrison, Malabia 1764', type: 'speakeasy', hood: 'Palermo', usd: 13, hours: 'Wed–Sun 20:00–02:00 · Mon–Tue closed', checked: '2026-12',
     rating: { stars: 4.6, count: 3036, month: '2026-11' },
     desc: { en: 'A 1920s Prohibition-style bar hidden behind the Nicky NY Sushi restaurant. You get in through a secret door, so book ahead and ask at the sushi counter. Classic cocktails and dim lights.',
       pt: 'Bar estilo Lei Seca dos anos 1920 escondido atrás do restaurante Nicky NY Sushi. A entrada é por uma porta secreta: reserve e pergunte no balcão do sushi. Drinques clássicos e luz baixa.',
       es: 'Bar estilo Ley Seca de los años 20 escondido detrás del restaurante Nicky NY Sushi. Se entra por una puerta secreta: reservá y preguntá en el mostrador del sushi. Tragos clásicos y luz baja.',
       de: 'Bar im Stil der 1920er-Prohibition, versteckt hinter dem Restaurant Nicky NY Sushi. Rein geht es durch eine Geheimtür: reservieren und an der Sushi-Theke fragen. Klassische Cocktails und gedämpftes Licht.' } },
-  { name: 'Alvear Roof Bar', maps: 'Alvear Roof Bar, Av. Alvear 1891', type: 'rooftop', hood: 'Recoleta', usd: 18, hours: '19:00–23:30',
+  { name: 'Alvear Roof Bar', maps: 'Alvear Roof Bar, Av. Alvear 1891', type: 'rooftop', hood: 'Recoleta', usd: 18, hours: 'Wed–Sun 19:00–23:30', checked: '2026-12',
     rating: { stars: 4.5, count: 1090, month: '2026-12' },
     desc: { en: 'Elegant bar on the 11th floor of the Alvear Palace, the city\'s grand old hotel, with views over Recoleta and the river. Open Wednesday to Sunday evenings. Dress smart.',
       pt: 'Bar elegante no 11º andar do Alvear Palace, o grande hotel clássico da cidade, com vista para a Recoleta e o rio. Abre de quarta a domingo à noite. Vá bem vestido.',
       es: 'Bar elegante en el piso 11 del Alvear Palace, el gran hotel clásico de la ciudad, con vista a Recoleta y al río. Abre de miércoles a domingo a la noche. Andá bien vestido.',
       de: 'Elegante Bar im 11. Stock des Alvear Palace, des klassischen Grandhotels der Stadt, mit Blick über Recoleta und den Fluss. Mittwoch bis Sonntag abends geöffnet. Gepflegte Kleidung.' } },
-  { name: 'Trade Sky Bar', maps: 'Trade Sky Bar, Av. Corrientes 222', type: 'rooftop', hood: 'Microcentro', usd: 15, hours: '18:00–00:00',
+  { name: 'Trade Sky Bar', maps: 'Trade Sky Bar, Av. Corrientes 222', type: 'rooftop', hood: 'Microcentro', usd: 15, hours: 'Sun–Thu 18:00–01:00 · Fri–Sat 18:00–02:00', checked: '2026-12',
     rating: { stars: 4.3, count: 7801, month: '2026-10' },
     desc: { en: 'Cocktail bar on the 19th floor of a tower on Avenida Corrientes, with wide views over downtown and the port. Best at sunset, and popular for after-work drinks.',
       pt: 'Bar de drinques no 19º andar de uma torre na Avenida Corrientes, com vista ampla do centro e do porto. Melhor no pôr do sol e cheio no happy hour.',
       es: 'Bar de tragos en el piso 19 de una torre sobre Avenida Corrientes, con vista amplia al centro y al puerto. Ideal al atardecer y muy elegido para el after office.',
       de: 'Cocktailbar im 19. Stock eines Hochhauses an der Avenida Corrientes, mit weitem Blick über das Zentrum und den Hafen. Am schönsten zum Sonnenuntergang, beliebt nach Feierabend.' } },
-  { name: 'Niceto Club', maps: 'Niceto Club, Av. Niceto Vega 5510', type: 'club', hood: 'Palermo', usd: 15, hours: '00:30–06:30',
+  { name: 'Niceto Club', maps: 'Niceto Club, Av. Niceto Vega 5510', type: 'club', hood: 'Palermo', usd: 15, hours: 'concerts ~21:00 · parties Thu–Sat from 00:00 · see agenda', checked: '2026-12',
     rating: null,
     desc: { en: 'One of the city\'s best-known clubs and live music venues. Concerts start early, then the dance parties run until dawn. Check the weekly lineup and buy tickets online; prices change by night.',
       pt: 'Uma das baladas e casas de shows mais conhecidas da cidade. Os shows começam cedo e depois as festas vão até o amanhecer. Veja a programação da semana e compre o ingresso online; o preço muda por noite.',
       es: 'Uno de los boliches y salas de shows más conocidos de la ciudad. Los recitales empiezan temprano y después las fiestas siguen hasta el amanecer. Mirá la grilla de la semana y comprá la entrada online; el precio cambia según la noche.',
       de: 'Einer der bekanntesten Clubs und Konzertsäle der Stadt. Konzerte beginnen früh, danach gehen die Partys bis zum Morgen. Wochenprogramm checken und Tickets online kaufen; der Preis hängt vom Abend ab.' } },
-  { name: 'La Viruta Tango Club', maps: 'La Viruta Tango Club, Armenia 1366', type: 'tango', hood: 'Palermo', usd: 9, hours: '21:00–04:00',
-    rating: { stars: 4.7, count: 431, month: '2026-10' },
+  { name: 'La Viruta Tango Club', maps: 'La Viruta Tango Club, Armenia 1366', type: 'tango', hood: 'Palermo', usd: 9, hours: 'Wed, Fri 20:00–04:30 · Sun 18:30–04:30', checked: '2026-12',
+    rating: { stars: 4.7, count: 507, month: '2026-11' },
     desc: { en: 'A classic milonga, a dance hall where locals dance tango. Take the beginner class early in the evening, then stay to watch or dance; some nights have a live orchestra. Friendly to first-timers.',
       pt: 'Uma milonga clássica, salão onde os portenhos dançam tango. Faça a aula para iniciantes no começo da noite e depois fique para assistir ou dançar; algumas noites têm orquestra ao vivo. Acolhedora para quem nunca dançou.',
       es: 'Una milonga clásica, el salón donde los porteños bailan tango. Tomá la clase para principiantes a primera hora y después quedate a mirar o bailar; algunas noches hay orquesta en vivo. Muy amigable para quien nunca bailó.',
       de: 'Eine klassische Milonga, ein Tanzsaal, in dem Einheimische Tango tanzen. Früh am Abend den Anfängerkurs machen, dann zuschauen oder mittanzen; manche Abende mit Live-Orchester. Gut für Neulinge.' } },
-  { name: 'Thelonious Club', maps: 'Thelonious Club, Nicaragua 5549', type: 'jazz', hood: 'Palermo', usd: 12, hours: '21:00–02:00',
+  { name: 'Thelonious Club', maps: 'Thelonious Club, Nicaragua 5549', type: 'jazz', hood: 'Palermo', usd: 12, hours: 'Wed–Sat from 21:00 · Mon–Tue closed · to confirm', checked: '2026-12',
     rating: { stars: 4.6, count: 1932, month: '2026-11' },
     desc: { en: 'Dimly lit, New York-style jazz club founded by two local musicians, with live shows by Argentine and international artists. Closed Monday and Tuesday. Buy tickets ahead for the main show.',
       pt: 'Clube de jazz à meia-luz, no estilo de Nova York, fundado por dois músicos locais, com shows de artistas argentinos e estrangeiros. Fecha segunda e terça. Compre o ingresso antes para o show principal.',
@@ -595,6 +904,149 @@ const PHRASES = [
   { es: 'No, gracias.', say: 'no, GRA-syas', tr: { en: 'No, thanks.', pt: 'Não, obrigado.', es: 'Firme y amable, sirve para todo.', de: 'Nein, danke.' } }
 ];
 
+
+/* ============================================================
+   DATA NUEVA (25/12/2026)
+   ============================================================ */
+// Fecha en que se fijaron los precios de referencia del Rip-Off Radar (aaaa-mm-dd). Después de 90 días la app avisa que son viejos.
+const REF_PRICES_SET = '2026-12-25';
+
+// Feriados nacionales. 2027 según Ámbito (23/12/2026, Ley 27.399); Güemes pasa al lunes 21/6. Revisar cuando salga la lista oficial en argentina.gob.ar.
+const HOLIDAYS = [
+  ['2026-12-25', 'xmas'], ['2027-01-01', 'newyear'], ['2027-02-08', 'carnival'], ['2027-02-09', 'carnival'],
+  ['2027-03-24', 'memory'], ['2027-03-26', 'goodfri'], ['2027-04-02', 'malvinas'], ['2027-05-01', 'labour'],
+  ['2027-05-25', 'may25'], ['2027-06-20', 'belgrano'], ['2027-06-21', 'guemes'], ['2027-07-09', 'indep'],
+  ['2027-08-16', 'sanmartin'], ['2027-10-11', 'diversity'], ['2027-11-20', 'sovereignty'], ['2027-12-08', 'immac'], ['2027-12-25', 'xmas']
+];
+const HOLIDAY_NAMES = {
+  xmas: { en: 'Christmas', pt: 'Natal', es: 'Navidad', de: 'Weihnachten' },
+  newyear: { en: 'New Year', pt: 'Ano-Novo', es: 'Año Nuevo', de: 'Neujahr' },
+  carnival: { en: 'Carnival', pt: 'Carnaval', es: 'Carnaval', de: 'Karneval' },
+  memory: { en: 'Day of Remembrance', pt: 'Dia da Memória', es: 'Día de la Memoria', de: 'Gedenktag' },
+  goodfri: { en: 'Good Friday', pt: 'Sexta-feira Santa', es: 'Viernes Santo', de: 'Karfreitag' },
+  malvinas: { en: 'Malvinas Day', pt: 'Dia das Malvinas', es: 'Día de Malvinas', de: 'Malvinas-Tag' },
+  labour: { en: 'Labour Day', pt: 'Dia do Trabalho', es: 'Día del Trabajador', de: 'Tag der Arbeit' },
+  may25: { en: 'May Revolution', pt: 'Revolução de Maio', es: 'Revolución de Mayo', de: 'Mai-Revolution' },
+  belgrano: { en: 'Flag Day (Belgrano)', pt: 'Dia da Bandeira (Belgrano)', es: 'Día de la Bandera (Belgrano)', de: 'Tag der Flagge (Belgrano)' },
+  guemes: { en: 'Güemes Day', pt: 'Dia de Güemes', es: 'Paso a la Inmortalidad de Güemes', de: 'Güemes-Tag' },
+  indep: { en: 'Independence Day', pt: 'Dia da Independência', es: 'Día de la Independencia', de: 'Unabhängigkeitstag' },
+  sanmartin: { en: 'San Martín Day', pt: 'Dia de San Martín', es: 'Paso a la Inmortalidad de San Martín', de: 'San-Martín-Tag' },
+  diversity: { en: 'Cultural Diversity Day', pt: 'Dia da Diversidade Cultural', es: 'Día del Respeto a la Diversidad Cultural', de: 'Tag der kulturellen Vielfalt' },
+  sovereignty: { en: 'National Sovereignty Day', pt: 'Dia da Soberania Nacional', es: 'Día de la Soberanía Nacional', de: 'Tag der nationalen Souveränität' },
+  immac: { en: 'Immaculate Conception', pt: 'Imaculada Conceição', es: 'Inmaculada Concepción', de: 'Mariä Empfängnis' }
+};
+
+// Búsquedas rápidas del buscador: el texto que se manda a Google Maps va en castellano porque así están cargados los lugares.
+const QUICK = [
+  { key: 'qPharmacy', q: 'farmacia' }, { key: 'qExchange', q: 'casa de cambio' }, { key: 'qWU', q: 'Western Union' },
+  { key: 'qAtm', q: 'cajero automático' }, { key: 'qMarket', q: 'supermercado' }, { key: 'qHospital', q: 'hospital guardia' },
+  { key: 'qSubte', q: 'estación de subte' }, { key: 'qParrilla', q: 'parrilla' }, { key: 'qIce', q: 'heladería' }, { key: 'qPolice', q: 'Comisaría del Turista' }
+];
+
+// Traslados. Precios leídos el 25/12/2026: taxiezeizaoficial.com/tarifas-vigentes y tiendaleon.com. Puntos de las apps: sirchandler.com.ar (30/6/2026). Línea 8 y demás: argentina.travel (18/9/2026).
+const AIRPORT_CHECKED = '2026-12-25';
+const AIRPORT = [
+  { icon: '🚕', key: 'airTaxi', txt: 'airTaxiTxt', prices: [{ ars: 66000, lbl: 'airCity' }, { ars: 68000, lbl: 'airToAep' }], maps: 'Taxi Ezeiza Oficial, Aeropuerto Ezeiza' },
+  { icon: '🚌', key: 'airTL', txt: 'airTLTxt', prices: [{ ars: 16500, lbl: 'airWeb' }, { ars: 20000, lbl: 'airCounter' }], maps: 'Tienda León, Aeropuerto Ezeiza' },
+  { icon: '📱', key: 'airApps', txt: 'airAppsTxt', prices: [], maps: null },
+  { icon: '🚍', key: 'airBus', txt: 'airBusTxt', prices: [], maps: 'Parada colectivo 8, Aeropuerto Ezeiza Terminal C' },
+  { icon: '🛬', key: 'airAep', txt: 'airAepTxt', prices: [], maps: 'Aeroparque Jorge Newbery' }
+];
+
+// Emergencias. Sitio de turismo de la Ciudad (turismo.buenosaires.gob.ar/en/article/health-and-security, leído 25/12/2026) y Consulado de España (copia del 24/12/2026).
+const SOS = [
+  { n: '911', key: 'sos911', big: true }, { n: '107', key: 'sos107', big: true }, { n: '100', key: 'sos100' }, { n: '103', key: 'sos103' }
+];
+const SOS_MORE = [
+  { key: 'sosTourPolice', txt: 'sosTourPoliceTxt', tel: '+5491150503293', show: '+54 9 11 5050-3293', maps: 'Comisaría del Turista, Buenos Aires' },
+  { key: 'sosOmb', txt: 'sosOmbTxt', tel: '+541143027816', show: '+54 11 4302-7816', maps: 'Museo Benito Quinquela Martín, Av. Pedro de Mendoza 1835' },
+  { key: 'sosLine', txt: null, tel: '08009992838', show: '0800-999-2838', maps: null }
+];
+
+// Días de la semana para traducir los horarios de los lugares (los horarios se escriben en inglés).
+const HOURS_WORDS = {
+  pt: { Mon: 'Seg', Tue: 'Ter', Wed: 'Qua', Thu: 'Qui', Fri: 'Sex', Sat: 'Sáb', Sun: 'Dom', daily: 'todos os dias', closed: 'fechado', from: 'desde', 'to confirm': 'a confirmar', concerts: 'shows', parties: 'festas', 'see agenda': 'ver agenda', nightly: 'todas as noites', 'from sunset': 'desde o anoitecer', busiest: 'mais cheio', class: 'aula', milonga: 'milonga', café: 'café', 'dinner show': 'jantar com show', 'tango show': 'show de tango', 'at night': 'à noite' },
+  es: { Mon: 'Lun', Tue: 'Mar', Wed: 'Mié', Thu: 'Jue', Fri: 'Vie', Sat: 'Sáb', Sun: 'Dom', daily: 'todos los días', closed: 'cerrado', from: 'desde', 'to confirm': 'a confirmar', concerts: 'recitales', parties: 'fiestas', 'see agenda': 'ver agenda', nightly: 'todas las noches', 'from sunset': 'desde que oscurece', busiest: 'más lleno', class: 'clase', milonga: 'milonga', café: 'café', 'dinner show': 'cena show', 'tango show': 'show de tango', 'at night': 'a la noche' },
+  de: { Mon: 'Mo', Tue: 'Di', Wed: 'Mi', Thu: 'Do', Fri: 'Fr', Sat: 'Sa', Sun: 'So', daily: 'täglich', closed: 'geschlossen', from: 'ab', 'to confirm': 'zu bestätigen', concerts: 'Konzerte', parties: 'Partys', 'see agenda': 'siehe Programm', nightly: 'jeden Abend', 'from sunset': 'ab Sonnenuntergang', busiest: 'am vollsten', class: 'Kurs', milonga: 'Milonga', café: 'Café', 'dinner show': 'Dinner-Show', 'tango show': 'Tango-Show', 'at night': 'abends' }
+};
+function hoursText(h) {
+  const m = HOURS_WORDS[state.lang];
+  if (!m) return h;
+  const keys = Object.keys(m).sort((a, b) => b.length - a.length);
+  return h.replace(new RegExp('\\b(' + keys.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![\\wéá])', 'g'), w => m[w] || w);
+}
+
+const SMARTS_X = [
+  { icon: '✈️', title: { en: 'Airport: ignore the "taxi, taxi" guys', pt: 'Aeroporto: ignore os do "taxi, taxi"', es: 'Aeropuerto: ignorá a los del "taxi, taxi"', de: 'Flughafen: ignoriere die "Taxi, Taxi"-Rufer' },
+    body: { en: 'People who walk up to you inside arrivals offering a taxi are often not official and charge more. Go to the official taxi counter, Tienda León or the signposted app pickup points. See the Airport section for prices.', pt: 'Quem se aproxima dentro do desembarque oferecendo táxi muitas vezes não é oficial e cobra mais. Vá ao balcão oficial de táxi, à Tienda León ou aos pontos sinalizados dos apps. Veja os preços na seção Aeroporto.', es: 'Los que se te acercan adentro del arribo ofreciendo taxi muchas veces no son oficiales y cobran más. Andá al mostrador oficial de taxis, a Tienda León o a los puntos señalizados de las apps. Mirá los precios en la sección Aeropuerto.', de: 'Wer dich in der Ankunftshalle anspricht und ein Taxi anbietet, ist oft nicht offiziell und teurer. Geh zum offiziellen Taxischalter, zu Tienda León oder zu den ausgeschilderten App-Abholpunkten. Preise im Abschnitt Flughafen.' } },
+  { icon: '💱', title: { en: 'Pay in pesos, never in your home currency', pt: 'Pague em pesos, nunca na sua moeda', es: 'Pagá en pesos, nunca en tu moneda', de: 'In Pesos zahlen, nie in Heimatwährung' },
+    body: { en: 'When a card machine or ATM offers to charge you in dollars, euros or reais, choose pesos. The "conversion" they offer adds a worse rate. In restaurants that accept cash dollars, ask which rate they use before paying.', pt: 'Quando a maquininha ou o caixa eletrônico oferecer cobrar em dólar, euro ou real, escolha pesos. Essa "conversão" usa uma cotação pior. Em restaurantes que aceitam dólar em espécie, pergunte a cotação antes de pagar.', es: 'Cuando el posnet o el cajero ofrezca cobrarte en dólares, euros o reales, elegí pesos. Esa "conversión" usa una cotización peor. En restaurantes que aceptan dólares billete, preguntá qué cotización usan antes de pagar.', de: 'Wenn Kartenterminal oder Geldautomat anbieten, in Dollar, Euro oder Real abzurechnen, wähle Pesos. Diese "Umrechnung" hat einen schlechteren Kurs. In Restaurants, die Bar-Dollar nehmen, vor dem Zahlen nach dem Kurs fragen.' } },
+  { icon: '🏦', title: { en: 'Weekends: exchange houses are closed', pt: 'Fim de semana: casas de câmbio fechadas', es: 'Fin de semana: casas de cambio cerradas', de: 'Wochenende: Wechselstuben geschlossen' },
+    body: { en: 'Exchange houses, banks and Western Union close on weekends and holidays, and Western Union branches can run out of cash. If you land on a Saturday, have a card ready and change money on Monday. Bring clean US$100 bills with no marks.', pt: 'Casas de câmbio, bancos e Western Union fecham nos fins de semana e feriados, e as agências da Western Union podem ficar sem dinheiro. Se chegar num sábado, tenha um cartão à mão e troque na segunda. Leve notas de US$100 limpas e sem marcas.', es: 'Las casas de cambio, los bancos y Western Union cierran los fines de semana y feriados, y las sucursales de Western Union se pueden quedar sin efectivo. Si llegás un sábado, tené una tarjeta a mano y cambiá el lunes. Traé billetes de US$100 sanos y sin marcas.', de: 'Wechselstuben, Banken und Western Union haben am Wochenende und an Feiertagen zu, und Western-Union-Filialen haben manchmal kein Bargeld. Landest du an einem Samstag, nutze die Karte und tausch am Montag. Bring saubere US$100-Scheine ohne Markierungen mit.' } },
+  { icon: '📶', title: { en: 'SIM, eSIM and free Wi-Fi', pt: 'Chip, eSIM e Wi-Fi grátis', es: 'Chip, eSIM y wifi gratis', de: 'SIM, eSIM und gratis WLAN' },
+    body: { en: 'The easiest option is an eSIM bought before you fly. A local chip from Personal or Claro needs your passport to register the line; Personal has a stand at Ezeiza departures. The city has free BA WiFi hotspots in public spaces.', pt: 'O mais fácil é um eSIM comprado antes da viagem. Um chip local da Personal ou da Claro exige o passaporte para registrar a linha; a Personal tem um ponto no embarque de Ezeiza. A cidade tem Wi-Fi grátis (BA WiFi) em espaços públicos.', es: 'Lo más fácil es una eSIM comprada antes de viajar. Un chip local de Personal o Claro pide el pasaporte para registrar la línea; Personal tiene un puesto en partidas de Ezeiza. La ciudad tiene wifi gratis (BA WiFi) en espacios públicos.', de: 'Am einfachsten ist eine eSIM, vor dem Flug gekauft. Eine lokale SIM von Personal oder Claro braucht deinen Reisepass zur Registrierung; Personal hat einen Stand im Abflugbereich in Ezeiza. In öffentlichen Bereichen gibt es kostenloses BA WiFi.' } },
+  { icon: '🏨', title: { en: 'Hotel VAT: do not pay the 21%', pt: 'IVA do hotel: não pague os 21%', es: 'IVA del hotel: no pagues el 21%', de: 'Hotel-Mehrwertsteuer: keine 21% zahlen' },
+    body: { en: 'Foreign tourists do not pay the 21% VAT on lodging if they show their passport and pay with a foreign card or an international transfer. It does not apply if you pay in pesos or stay somewhere that cannot issue the invoice. Hotels also charge a small City Tax per night.', pt: 'Turistas estrangeiros não pagam os 21% de IVA na hospedagem se mostrarem o passaporte e pagarem com cartão estrangeiro ou transferência internacional. Não vale se pagar em pesos ou ficar em lugar que não emite a nota. Os hotéis também cobram uma pequena taxa da cidade por noite.', es: 'Los turistas extranjeros no pagan el 21% de IVA del alojamiento si muestran el pasaporte y pagan con tarjeta del exterior o transferencia internacional. No aplica si pagás en pesos o te alojás donde no pueden facturarlo. Los hoteles además cobran una pequeña tasa de la Ciudad por noche.', de: 'Ausländische Touristen zahlen keine 21% Mehrwertsteuer auf die Unterkunft, wenn sie den Reisepass zeigen und mit ausländischer Karte oder Auslandsüberweisung zahlen. Gilt nicht bei Zahlung in Pesos oder wenn die Unterkunft keine Rechnung ausstellen kann. Hotels verlangen außerdem eine kleine City Tax pro Nacht.' } },
+  { icon: '🕘', title: { en: 'Dinner starts at 9 pm', pt: 'O jantar começa às 21h', es: 'La cena arranca a las 21', de: 'Abendessen ab 21 Uhr' },
+    body: { en: 'Restaurants fill up between 9 and 11 pm. Arriving at 7 pm usually means an empty room, or a closed kitchen. Water is not free: you order and pay for it.', pt: 'Os restaurantes enchem entre 21h e 23h. Chegar às 19h costuma ser salão vazio, ou cozinha fechada. A água não é grátis: você pede e paga.', es: 'Los restaurantes se llenan entre las 21 y las 23. Llegar a las 19 suele ser salón vacío, o cocina cerrada. El agua no es gratis: se pide y se paga.', de: 'Restaurants füllen sich zwischen 21 und 23 Uhr. Um 19 Uhr ist der Saal meist leer oder die Küche zu. Wasser ist nicht gratis: man bestellt und bezahlt es.' } }
+];
+SMARTS.splice(1, 0, ...SMARTS_X.slice(0, 3));
+SMARTS.push(...SMARTS_X.slice(3));
+
+PHRASES.push(
+  { es: '¿Me cobrás en pesos, por favor?', say: 'meh ko-BRAS en PEH-sos', tr: { en: 'Can you charge me in pesos, please?', pt: 'Pode cobrar em pesos, por favor?', es: 'Para que no te cobren en tu moneda con mala conversión.', de: 'Können Sie bitte in Pesos abrechnen?' } },
+  { es: '¿Aceptan tarjeta?', say: 'a-SEP-tan tar-HEH-ta', tr: { en: 'Do you take cards?', pt: 'Aceitam cartão?', es: 'Para saber si podés pagar con tarjeta.', de: 'Nehmen Sie Karte?' } },
+  { es: '¿Tiene la carta con precios?', say: 'TYEH-neh la KAR-ta kon PRE-syos', tr: { en: 'Do you have the menu with prices?', pt: 'Tem o cardápio com preços?', es: 'Para ver los precios antes de pedir.', de: 'Haben Sie die Karte mit Preisen?' } },
+  { es: 'Lléveme a esta dirección, por favor.', say: 'SHEH-veh-meh a ES-ta di-rek-SYON', tr: { en: 'Please take me to this address.', pt: 'Me leve a este endereço, por favor.', es: 'Para el taxi, mostrando la dirección.', de: 'Bitte bringen Sie mich zu dieser Adresse.' } }
+);
+
+// Lugares nuevos. Datos verificados el 25/12/2026 (fuentes en el comentario de cada uno). ars = precio leído con fecha; usd = gasto típico a Blue; sin precio = no hay dato con fecha.
+VENUES.push(
+  // Guía Michelin (copia 14/12/2026): 1 estrella 2026, Guatemala 4699, horario. Puntaje: Wanderlog (copia 24/11/2026).
+  { name: 'Don Julio', maps: 'Don Julio, Guatemala 4699', type: 'food', hood: 'Palermo', priceTag: '$$$$', hours: 'daily 11:30–16:00 · 19:00–01:00', checked: '2026-12',
+    rating: { stars: 4.4, count: 20056, month: '2026-11' },
+    desc: { en: 'The city\'s most famous parrilla (steakhouse), with one Michelin star in the 2026 Michelin Guide Argentina. Expensive. Book well ahead, or join the waiting list and have a drink on the sidewalk.',
+      pt: 'A parrilla (churrascaria) mais famosa da cidade, com uma estrela no Guia Michelin Argentina 2026. Cara. Reserve com bastante antecedência, ou entre na lista de espera e tome algo na calçada.',
+      es: 'La parrilla más famosa de la ciudad, con una estrella en la Guía Michelin Argentina 2026. Cara. Reservá con mucha anticipación, o anotate en la lista de espera y tomá algo en la vereda.',
+      de: 'Die berühmteste Parrilla (Steakhaus) der Stadt, mit einem Stern im Guide Michelin Argentinien 2026. Teuer. Weit im Voraus reservieren oder auf die Warteliste setzen und auf dem Gehweg etwas trinken.' } },
+  // Wanderlog (copia 17/11/2026): horario y puntaje.
+  { name: 'Parrilla Peña', maps: 'Parrilla Peña, Rodríguez Peña 682', type: 'food', hood: 'San Nicolás', priceTag: '$$', hours: 'Mon–Sat 12:00–16:00 · 19:00–00:00 · Sun closed', checked: '2026-12',
+    rating: { stars: 4.5, count: 8890, month: '2026-11' },
+    desc: { en: 'A traditional neighborhood parrilla near the courts, with mid-range prices and a mostly local crowd. Good for a classic steak without the tourist markup. Closed on Sundays.',
+      pt: 'Parrilla tradicional de bairro perto dos tribunais, com preços médios e clientela local. Boa para um bife clássico sem preço de turista. Fecha aos domingos.',
+      es: 'Parrilla tradicional de barrio cerca de Tribunales, de precios medios y clientela local. Buena para un bife clásico sin precio de turista. Cierra los domingos.',
+      de: 'Traditionelle Nachbarschafts-Parrilla nahe dem Justizpalast, mittlere Preise, vor allem Einheimische. Gut für ein klassisches Steak ohne Touristenaufschlag. Sonntags geschlossen.' } },
+  // Wanderlog (copia 03/11/2026): horario y puntaje. Show: Fever, 20:00, ARS 72.000 (leído 25/12/2026).
+  { name: 'Café Tortoni', maps: 'Café Tortoni, Av. de Mayo 825', type: 'cafe', hood: 'Monserrat', ars: 72000, arsNote: 'showWord', hours: 'daily 08:00–21:00 · tango show 20:00', checked: '2026-12',
+    rating: { stars: 4.5, count: 40928, month: '2026-11' },
+    desc: { en: 'The city\'s most famous historic café, on Avenida de Mayo, with marble tables and stained glass. Go for coffee and medialunas; there is often a short queue. At night it has a tango show (price shown is the show ticket).',
+      pt: 'O café histórico mais famoso da cidade, na Avenida de Mayo, com mesas de mármore e vitrais. Vá para um café com medialunas; costuma ter fila curta. À noite tem show de tango (o preço é do ingresso do show).',
+      es: 'El café histórico más famoso de la ciudad, sobre Avenida de Mayo, con mesas de mármol y vitrales. Andá por un café con medialunas; suele haber una fila corta. A la noche tiene show de tango (el precio es la entrada al show).',
+      de: 'Das berühmteste historische Café der Stadt an der Avenida de Mayo, mit Marmortischen und Buntglas. Ideal für Kaffee und Medialunas; oft kurze Schlange. Abends Tango-Show (der Preis ist das Show-Ticket).' } },
+  // Atrápalo (leído 25/12/2026): show desde ARS 83.624, temporada hasta 12/5/2027. Wanderlog (copia 29/10/2026): horario del café y puntaje.
+  { name: 'Café de los Angelitos', maps: 'Café de los Angelitos, Av. Rivadavia 2100', type: 'tango', hood: 'Balvanera', ars: 83624, arsNote: 'showWord', arsFrom: true, hours: 'café daily 09:00–19:00 · dinner show at night', checked: '2026-12',
+    rating: { stars: 4.5, count: 11528, month: '2026-10' },
+    desc: { en: 'A classic café from the tango era that hosts one of the best-known tango shows, with dancers and live musicians, about 90 minutes. Packages with dinner cost more. Book online.',
+      pt: 'Café clássico da época do tango que apresenta um dos shows de tango mais conhecidos, com bailarinos e músicos ao vivo, cerca de 90 minutos. Pacotes com jantar custam mais. Reserve online.',
+      es: 'Café clásico de la época del tango que tiene uno de los shows de tango más conocidos, con bailarines y músicos en vivo, de unos 90 minutos. Los paquetes con cena salen más. Reservá online.',
+      de: 'Klassisches Café aus der Tango-Zeit mit einer der bekanntesten Tango-Shows, mit Tänzern und Live-Musikern, etwa 90 Minuten. Pakete mit Abendessen kosten mehr. Online buchen.' } },
+  // Buenos Aires Herald (09/09/2025): sábados y domingos, clase 17:00, milonga 18:30–23:00, gratis.
+  { name: 'La Glorieta de Belgrano', maps: 'La Glorieta, Barrancas de Belgrano', type: 'tango', hood: 'Belgrano', free: true, hours: 'Sat–Sun class 17:00 · milonga 18:30–23:00', checked: '2026-12',
+    rating: null,
+    desc: { en: 'A free open-air milonga in a park bandstand. There is a beginner class first, then locals of all ages dance. The gentlest way to try tango. Weather permitting.',
+      pt: 'Milonga gratuita ao ar livre, num coreto de praça. Primeiro tem aula para iniciantes, depois portenhos de todas as idades dançam. O jeito mais tranquilo de provar o tango. Depende do tempo.',
+      es: 'Milonga gratis al aire libre, en la glorieta de una plaza. Primero hay clase para principiantes y después bailan porteños de todas las edades. La forma más tranquila de probar el tango. Si no llueve.',
+      de: 'Kostenlose Open-Air-Milonga in einem Pavillon im Park. Zuerst ein Anfängerkurs, dann tanzen Einheimische jeden Alters. Der sanfteste Einstieg in den Tango. Bei gutem Wetter.' } },
+  // La Nación (09/08/2024) y Bichos de Campo (13/12/2026, la nombra vigente).
+  { name: 'Peña La Morena', maps: 'Peña La Morena, Austria 2032', type: 'pena', hood: 'Recoleta', hours: 'nightly from sunset · busiest Thu–Sat', checked: '2026-12',
+    rating: null,
+    desc: { en: 'A peña: a folk music house where people play guitar and sing at the tables, with empanadas and food from northern Argentina. Informal and very local.',
+      pt: 'Uma peña: casa de música folclórica onde se toca violão e se canta nas mesas, com empanadas e comida do norte argentino. Informal e bem local.',
+      es: 'Una peña: casa de folklore donde se toca la guitarra y se canta en las mesas, con empanadas y comida del norte. Informal y muy de acá.',
+      de: 'Eine Peña: ein Folklore-Lokal, in dem an den Tischen Gitarre gespielt und gesungen wird, mit Empanadas und Essen aus Nordargentinien. Locker und sehr lokal.' } }
+);
+FILTERS.push({ id: 'food', key: 'fFood' }, { id: 'cafe', key: 'fCafe' }, { id: 'pena', key: 'fPena' });
+
 /* ============================================================
    STATE & HELPERS
    ============================================================ */
@@ -615,7 +1067,7 @@ const state = {
   ref: null
 };
 if (!I18N[state.lang]) state.lang = 'en';
-if (!['blue', 'oficial'].includes(state.rate)) state.rate = 'blue';
+if (!['blue', 'mep', 'oficial'].includes(state.rate)) state.rate = 'blue';
 
 const t = k => String((I18N[state.lang] && I18N[state.lang][k]) || I18N.en[k] || k)
   .replace(/\{price\}/g, PASS_PRICE_USD).replace(/\{days\}/g, PASS_DAYS);
@@ -630,6 +1082,7 @@ const fmtUSD = n => 'US$' + fmtNum(n, n < 100 ? 2 : 0);
 // ARS per USD. Blue uses "compra" (what an exchange pays for your dollars); BCRA uses official "venta".
 function arsPerUsd(which = state.rate) {
   const fx = state.fx || FX_FALLBACK;
+  if (which === 'mep') { const m = fx.mep || FX_FALLBACK.mep; return (m.compra + m.venta) / 2; }
   return which === 'blue' ? fx.blue.compra : fx.oficial.venta;
 }
 function toForeign(ars) {
@@ -648,6 +1101,7 @@ function hasPass() {
    FX (DolarApi)
    ============================================================ */
 async function loadFx() {
+  state.fxTried = Date.now();
   const cached = store.get(LS_FX, null);
   if (cached && cached.blue && cached.oficial) { state.fx = cached; state.fxSource = 'cached'; }
   else { state.fx = { ...FX_FALLBACK, updatedAt: null }; state.fxSource = 'default'; }
@@ -661,6 +1115,7 @@ async function loadFx() {
     const list = await res.json();
     const blue = list.find(d => d.casa === 'blue');
     const oficial = list.find(d => d.casa === 'oficial');
+    const mep = list.find(d => d.casa === 'bolsa');
     if (!blue || !oficial) throw new Error('fx shape');
     let usdToEur = (cached && cached.usdToEur) || FX_FALLBACK.usdToEur;
     let usdToBrl = (cached && cached.usdToBrl) || FX_FALLBACK.usdToBrl;
@@ -676,6 +1131,7 @@ async function loadFx() {
     state.fx = {
       blue: { compra: +blue.compra, venta: +blue.venta },
       oficial: { compra: +oficial.compra, venta: +oficial.venta },
+      mep: mep && +mep.compra && +mep.venta ? { compra: +mep.compra, venta: +mep.venta } : ((cached && cached.mep) || FX_FALLBACK.mep),
       usdToEur, usdToBrl,
       updatedAt: blue.fechaActualizacion || new Date().toISOString()
     };
@@ -690,6 +1146,8 @@ function renderFx() {
   $('#fxBlueVal').textContent = fmtARS(fx.blue.compra);
   $('#fxBlueSub').textContent = `${t('fxBuy')} ${fmtARS(fx.blue.compra)} · ${t('fxSell')} ${fmtARS(fx.blue.venta)}`;
   $('#fxOfVal').textContent = fmtARS(fx.oficial.venta);
+  const mp = fx.mep || FX_FALLBACK.mep;
+  $('#fxMepVal').textContent = `${fmtARS(mp.compra)} / ${fmtARS(mp.venta)}`;
   $('#fxOfSub').textContent = `${t('fxBuy')} ${fmtARS(fx.oficial.compra)} · ${t('fxSell')} ${fmtARS(fx.oficial.venta)}`;
   const rate = arsPerUsd();
   $('#fxEur').textContent = fmtARS(rate / fx.usdToEur);
@@ -698,7 +1156,7 @@ function renderFx() {
   $('#fxStatus').textContent = state.fxSource === 'live' ? `● ${t('fxLive')} ${when}` : state.fxSource === 'cached' ? `○ ${t('fxCached')} ${when}` : `○ ${t('fxDefault')}`;
   $$('.rate-btn').forEach(b => {
     const on = b.dataset.rate === state.rate;
-    b.className = 'rate-btn px-3 py-1 rounded-full font-semibold ' + (on ? (state.rate === 'blue' ? 'bg-emerald-500 text-slate-950' : 'bg-sky-500 text-slate-950') : 'text-slate-400');
+    b.className = 'rate-btn px-3 py-1 rounded-full font-semibold ' + (on ? (state.rate === 'blue' ? 'bg-emerald-500 text-slate-950' : state.rate === 'mep' ? 'bg-amber-400 text-slate-950' : 'bg-sky-500 text-slate-950') : 'text-slate-400');
   });
 }
 
@@ -733,15 +1191,15 @@ function renderRadar() {
   const price = parseFloat($('#radarPrice').value);
   let html = `<div class="flex justify-between"><span class="text-slate-400">${esc(t('fairRange'))}</span><span class="font-semibold">${fmtARS(fair)} – ${fmtARS(hi)}</span></div>
     <div class="text-right text-xs text-slate-500">≈ ${fmtUSD(fairF.usd)} · €${fmtNum(fairF.eur)} · R$${fmtNum(fairF.brl)}</div>`;
-  const limited = RADAR_FREE_CHECKS > 0 && !hasPass();
+  const limited = limitOn();
   const used = store.get(LS_CHECKS, 0);
   if (!price || price <= 0) {
     html += `<p class="mt-2 text-slate-400">${esc(t('enterPrice'))}</p>`;
-    if (limited) html += `<p class="mt-1 text-xs text-sky-300">${Math.max(0, RADAR_FREE_CHECKS - used)} ${esc(t('checksLeft'))}</p>`;
-  } else if (limited && used >= RADAR_FREE_CHECKS && price !== state.lastChecked) {
+    if (limited) html += `<p class="mt-1 text-xs text-sky-300">${Math.max(0, FREE_USES - used)} ${esc(t('checksLeft'))}</p>`;
+  } else if (limited && used >= FREE_USES && price !== state.lastChecked) {
     html += `<div class="mt-3 rounded-lg border border-emerald-700 bg-emerald-950/50 p-3"><p class="text-sm text-emerald-200">${esc(t('checksOut'))}</p>
       <button type="button" data-open-checkout class="mt-2 w-full rounded-xl bg-emerald-500 text-slate-950 font-bold py-2">${esc(t('checksCta'))}</button></div>`;
-    if (!state.paywallShown) { state.paywallShown = true; closeModals(); $('#checkoutMsg').classList.add('hidden'); openModal('#checkoutModal'); }
+    if (!state.paywallShown) { state.paywallShown = true; openPaywall(); }
   } else {
     if (limited && price !== state.lastChecked) countCheck(price);
     const ratio = price / fair;
@@ -753,9 +1211,11 @@ function renderRadar() {
       <div class="text-right text-xs text-slate-500">≈ ${fmtUSD(pf.usd)} · €${fmtNum(pf.eur)} · R$${fmtNum(pf.brl)}</div>
       <div class="mt-3 rounded-lg border ${v[2]} p-3"><p class="font-bold">${esc(t(v[0]))} <span class="font-normal text-xs opacity-80">(${Math.round(ratio * 100)}%)</span></p><p class="text-sm mt-1">${esc(t(v[1]))}</p></div>`;
   }
-  if (limited && price > 0 && price === state.lastChecked) html += `<p class="mt-2 text-xs text-sky-300">${Math.max(0, RADAR_FREE_CHECKS - store.get(LS_CHECKS, 0))} ${esc(t('checksLeft'))}</p>`;
+  if (limited && price > 0 && price === state.lastChecked) html += `<p class="mt-2 text-xs text-sky-300">${usesLeft()} ${esc(t('checksLeft'))}</p>`;
   $('#radarResult').innerHTML = html;
   $('#calmText').textContent = L(h.calm);
+  const old = (Date.now() - new Date(REF_PRICES_SET + 'T12:00:00-03:00')) > 90 * 864e5;
+  $('#refNoteRadar').textContent = t('refSet').replace('{date}', fmtMonth(REF_PRICES_SET.slice(0, 7))) + (old ? ' ' + t('refOld') : '');
 }
 
 /* ============================================================
@@ -764,11 +1224,11 @@ function renderRadar() {
 function renderPay() {
   const fx = state.fx || FX_FALLBACK;
   const ars = Math.max(0, parseFloat($('#payAmount').value) || 0);
-  const card = ars / fx.oficial.venta;
+  const card = ars / arsPerUsd('mep');
   const cash = (ars * 0.9) / fx.blue.compra;
   $('#payCardUsd').textContent = fmtUSD(card);
   $('#payCashUsd').textContent = fmtUSD(cash);
-  $('#payCardSub').textContent = `${t('payCardSub')} (${fmtARS(fx.oficial.venta)})`;
+  $('#payCardSub').textContent = `${t('payCardSub')} (${fmtARS(arsPerUsd('mep'))})`;
   $('#payCashSub').textContent = `${fmtARS(ars * 0.9)} · ${t('payCashSub')}`;
   const diff = card - cash;
   $('#paySaving').textContent = ars ? (diff >= 0 ? `${t('paySaveCash')} ${fmtUSD(diff)} (${Math.round(diff / card * 100)}%).` : `${t('paySaveCard')} ${fmtUSD(-diff)}.`) : '';
@@ -798,8 +1258,11 @@ function renderNight() {
   $('#nightFilters').innerHTML = FILTERS.map(f => `<button type="button" data-filter="${f.id}" class="shrink-0 px-3 py-1 rounded-full text-xs font-semibold border ${state.filter === f.id ? 'bg-sky-500 text-slate-950 border-sky-500' : 'border-slate-700 text-slate-300'}">${esc(t(f.key))}</button>`).join('');
   const list = VENUES.filter(v => state.filter === 'all' || v.type === state.filter);
   $('#venueList').innerHTML = list.map(v => {
-    const ars = round500(baseArs(v.usd));
+    const ars = v.ars || (v.usd ? round500(baseArs(v.usd)) : 0);
     const f = toForeign(ars);
+    const priceHtml = v.free ? `<p class="font-semibold text-emerald-400">${esc(t('free'))}</p>`
+      : ars ? `<p class="font-semibold text-emerald-400">${v.arsFrom ? esc(t('priceFrom')) + ' ' : ''}${fmtUSD(f.usd)}</p><p class="text-[11px] text-slate-500">${v.ars ? '' : t('approx') + ' '}${fmtARS(ars)}${v.arsNote ? ' · ' + esc(t(v.arsNote)) : ''}</p>`
+      : `<p class="font-semibold text-emerald-400">${esc(v.priceTag || '')}</p>`;
     const q = encodeURIComponent(`${v.maps || v.name}, Buenos Aires, Argentina`);
     const dest = q;
     const r = v.rating;
@@ -807,11 +1270,12 @@ function renderNight() {
     const tag = t(FILTERS.find(x => x.id === v.type).key);
     return `<li class="rounded-xl bg-slate-950 border border-slate-800 p-3">
       <div class="flex justify-between gap-2">
-        <div class="min-w-0"><p class="font-semibold truncate">${esc(v.name)}</p><p class="text-xs text-slate-400">${esc(tag)} · ${esc(v.hood)} · ${esc(v.hours)}</p></div>
-        <div class="text-right shrink-0"><p class="font-semibold text-emerald-400">${fmtUSD(f.usd)}</p><p class="text-[11px] text-slate-500">${t('approx')} ${fmtARS(ars)}</p></div>
+        <div class="min-w-0"><p class="font-semibold truncate">${esc(v.name)}</p><p class="text-xs text-slate-400">${esc(tag)} · ${esc(v.hood)}</p><p class="text-xs text-slate-400">🕘 ${esc(hoursText(v.hours))}</p></div>
+        <div class="text-right shrink-0">${priceHtml}</div>
       </div>
       <p class="text-sm text-slate-300 mt-1">${esc(L(v.desc))}</p>
       ${ratingHtml}
+      ${v.checked ? `<p class="text-[11px] text-slate-500 mt-1">${esc(t('infoChecked'))} ${esc(fmtMonth(v.checked))}</p>` : ''}
       <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1">
         <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${q}" class="inline-flex items-center gap-1 text-sm text-amber-300 font-semibold">⭐ ${esc(t('reviewsBtn'))} →</a>
         <a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${dest}" class="inline-flex items-center gap-1 text-sm text-sky-300 font-semibold">📍 ${esc(t('directions'))} →</a>
@@ -910,7 +1374,135 @@ async function revalidatePass() {
 }
 
 function openModal(id) { $(id).classList.remove('hidden'); }
-function closeModals() { $$('#checkoutModal,#restoreModal').forEach(m => m.classList.add('hidden')); }
+function closeModals() { $$('#checkoutModal,#restoreModal,#taxiModal').forEach(m => m.classList.add('hidden')); }
+
+/* ============================================================
+   USO GRATIS / LÍMITE (para cuando se cobre)
+   ============================================================ */
+// Con FREE_MODE = true no se cuenta nada y nunca aparece el pase. Con FREE_MODE = false cada chequeo del radar y cada búsqueda de lugares gasta un uso.
+function limitOn() { return !FREE_MODE && FREE_USES > 0 && !hasPass(); }
+function usesLeft() { return Math.max(0, FREE_USES - store.get(LS_CHECKS, 0)); }
+function openPaywall() { closeModals(); $('#checkoutMsg').classList.add('hidden'); openModal('#checkoutModal'); }
+// Devuelve true si se puede usar. Si no quedan usos, abre el pase.
+function spendUse() {
+  if (!limitOn()) return true;
+  if (usesLeft() <= 0) { openPaywall(); return false; }
+  store.set(LS_CHECKS, store.get(LS_CHECKS, 0) + 1);
+  return true;
+}
+
+/* ============================================================
+   TODAY IN BA
+   ============================================================ */
+function baDateParts(d = new Date()) {
+  const f = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Argentina/Buenos_Aires', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short' }).formatToParts(d);
+  const g = k => f.find(p => p.type === k).value;
+  return { ymd: `${g('year')}-${g('month')}-${g('day')}`, wd: g('weekday') };
+}
+const fmtDay = ymd => { const [y, m, d] = ymd.split('-').map(Number); try { return new Date(y, m - 1, d).toLocaleDateString(LOCALE[state.lang], { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return ymd; } };
+function renderToday() {
+  const now = new Date();
+  const { ymd, wd } = baDateParts(now);
+  $('#todayClock').textContent = now.toLocaleString(LOCALE[state.lang], { timeZone: 'America/Argentina/Buenos_Aires', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const hol = HOLIDAYS.find(h => h[0] === ymd);
+  let txt;
+  if (hol) txt = t('todayHoliday').replace('{name}', L(HOLIDAY_NAMES[hol[1]]));
+  else if (wd === 'Sun') txt = t('todaySunday');
+  else if (wd === 'Sat') txt = t('todaySaturday');
+  else txt = t('todayWeekday');
+  $('#todayText').textContent = txt;
+  const next = HOLIDAYS.find(h => h[0] > ymd);
+  $('#todayNext').textContent = next ? `${t('nextHoliday')} ${fmtDay(next[0])} · ${L(HOLIDAY_NAMES[next[1]])}. ${t('holidaySrc')}` : '';
+}
+
+/* ============================================================
+   FIND A PLACE
+   ============================================================ */
+const mapsSearch = q => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q + ', Buenos Aires, Argentina')}`;
+const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+// Palabras en otros idiomas que llevan a lo mismo en Google Maps.
+const FIND_ALIASES = { pharmacy: 'farmacia', farmacia: 'farmacia', apotheke: 'farmacia', 'exchange': 'casa de cambio', cambio: 'casa de cambio', 'câmbio': 'casa de cambio', wechselstube: 'casa de cambio', atm: 'cajero automático', 'caixa eletronico': 'cajero automático', geldautomat: 'cajero automático', hospital: 'hospital guardia', krankenhaus: 'hospital guardia', supermarket: 'supermercado', supermarkt: 'supermercado', 'ice cream': 'heladería', sorvete: 'heladería', eis: 'heladería', steak: 'parrilla', steakhouse: 'parrilla', churrascaria: 'parrilla', police: 'Comisaría del Turista', policia: 'Comisaría del Turista', polizei: 'Comisaría del Turista' };
+function findQuery(raw) { const k = norm(raw.trim()); return FIND_ALIASES[k] || raw.trim(); }
+function renderFindQuick() {
+  $('#findQuick').innerHTML = QUICK.map(q => `<a target="_blank" rel="noopener" data-quick="${esc(q.q)}" class="px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-700 text-slate-200 bg-slate-950">${esc(t(q.key))}</a>`).join('');
+  $$('a[data-quick]').forEach(a => { a.href = mapsSearch(a.dataset.quick); });
+}
+function renderFindResults() {
+  const raw = ($('#findInput').value || '').trim();
+  const box = $('#findResults');
+  if (raw.length < 2) { box.innerHTML = ''; return; }
+  const q = norm(raw);
+  const hits = [];
+  VENUES.forEach(v => { if (norm(v.name + ' ' + v.hood + ' ' + L(v.desc)).includes(q)) hits.push({ label: `📍 ${v.name} · ${v.hood}`, href: mapsSearch(v.maps || v.name), ext: true }); });
+  SMARTS.forEach((s, i) => { if (norm(L(s.title) + ' ' + L(s.body)).includes(q)) hits.push({ label: `${s.icon} ${L(s.title)}`, smart: i }); });
+  [['fx', 'fxTitle'], ['radar', 'radarTitle'], ['bill', 'billTitle'], ['pay', 'payTitle'], ['airport', 'airTitle'], ['sos', 'sosTitle'], ['phrases', 'phrasesTitle']].forEach(([id, k]) => {
+    if (norm(t(k)).includes(q)) hits.push({ label: t(k), href: '#' + id });
+  });
+  if (!hits.length) { box.innerHTML = ''; return; }
+  box.innerHTML = `<p class="text-xs text-slate-400 mb-2">${esc(t('findInApp'))}</p><ul class="space-y-1">` + hits.slice(0, 6).map(h =>
+    h.smart !== undefined
+      ? `<li><button type="button" data-smart="${h.smart}" class="w-full text-left rounded-lg bg-slate-950 border border-slate-800 px-3 py-2 text-sm">${esc(h.label)}</button></li>`
+      : `<li><a href="${esc(h.href)}" ${h.ext ? 'target="_blank" rel="noopener"' : ''} class="block rounded-lg bg-slate-950 border border-slate-800 px-3 py-2 text-sm">${esc(h.label)}</a></li>`
+  ).join('') + '</ul>';
+}
+function findMsg(txt) { const m = $('#findMsg'); m.textContent = txt; m.classList.toggle('hidden', !txt); }
+// Los botones de búsqueda son enlaces comunes (funcionan en cualquier celular); acá solo se controla el uso gratis.
+function syncFindLink() { const q = findQuery($('#findInput').value || ''); $('#findGo').href = q ? mapsSearch(q) : 'https://www.google.com/maps'; }
+function allowSearch(e, q) {
+  if (!q) { e.preventDefault(); findMsg(t('findEmpty')); return false; }
+  findMsg('');
+  if (!spendUse()) { e.preventDefault(); return false; }
+  return true;
+}
+function openTaxiCard() {
+  const raw = ($('#findInput').value || '').trim();
+  if (!raw) { findMsg(t('findEmpty')); return; }
+  findMsg('');
+  $('#taxiText').textContent = raw;
+  closeModals(); openModal('#taxiModal');
+}
+
+/* ============================================================
+   BILL CHECK
+   ============================================================ */
+function renderBill() {
+  const food = Math.max(0, parseFloat($('#billFood').value) || 0);
+  const cover = Math.max(0, parseFloat($('#billCover').value) || 0);
+  const people = Math.max(1, Math.round(parseFloat($('#billPeople').value) || 1));
+  const kids = Math.min(people, Math.max(0, Math.round(parseFloat($('#billKids').value) || 0)));
+  const coverTotal = cover * (people - kids);
+  const total = food + coverTotal;
+  const tip = food * 0.10;
+  const grand = total + tip;
+  const row = (k, ars, strong) => { const f = toForeign(ars); return `<div class="flex justify-between gap-2 ${strong ? 'font-bold text-emerald-300' : ''}"><span class="${strong ? '' : 'text-slate-400'}">${esc(k)}</span><span class="text-right">${fmtARS(ars)} <span class="text-xs text-slate-500 font-normal">≈ ${fmtUSD(f.usd)}</span></span></div>`; };
+  $('#billResult').innerHTML = !food ? `<p class="text-slate-400">${esc(t('enterPrice'))}</p>`
+    : row(t('billTotal'), total) + `<p class="text-xs text-slate-500">${fmtARS(food)} + ${fmtARS(cover)} × ${people - kids}</p>` + row(t('billTip'), tip) + row(t('billGrand'), grand, true);
+}
+
+/* ============================================================
+   AIRPORT & SOS
+   ============================================================ */
+function renderAirport() {
+  $('#airList').innerHTML = AIRPORT.map(a => {
+    const prices = a.prices.map(p => { const f = toForeign(p.ars); return `<span class="inline-block rounded-lg bg-slate-900 border border-slate-800 px-2 py-1 text-xs"><span class="text-emerald-400 font-semibold">${fmtARS(p.ars)}</span> <span class="text-slate-500">≈ ${fmtUSD(f.usd)} · ${esc(t(p.lbl))}</span></span>`; }).join(' ');
+    return `<li class="rounded-xl bg-slate-950 border border-slate-800 p-3">
+      <p class="font-semibold">${a.icon} ${esc(t(a.key))}</p>
+      <p class="text-sm text-slate-300 mt-1">${esc(t(a.txt))}</p>
+      ${prices ? `<div class="mt-2 flex flex-wrap gap-2">${prices}</div>` : ''}
+      ${a.maps ? `<a target="_blank" rel="noopener" href="${mapsSearch(a.maps)}" class="inline-block mt-2 text-sm text-sky-300 font-semibold">📍 ${esc(t('airMap'))} →</a>` : ''}
+    </li>`;
+  }).join('');
+  $('#airChecked').textContent = t('airChecked').replace('{date}', fmtDay(AIRPORT_CHECKED));
+}
+function renderSos() {
+  $('#sosGrid').innerHTML = SOS.map(s => `<a href="tel:${s.n}" class="rounded-xl border ${s.big ? 'border-rose-700 bg-rose-950/60' : 'border-slate-800 bg-slate-950'} p-3 block">
+    <p class="text-2xl font-extrabold ${s.big ? 'text-rose-300' : 'text-slate-100'}">${s.n}</p><p class="text-xs text-slate-300">${esc(t(s.key))}</p></a>`).join('');
+  $('#sosMore').innerHTML = SOS_MORE.map(s => `<li class="rounded-xl bg-slate-950 border border-slate-800 p-3">
+    <div class="flex justify-between gap-2 items-start"><p class="font-semibold text-sm">${esc(t(s.key))}</p><a href="tel:${s.tel}" class="shrink-0 text-sm text-sky-300 font-semibold">📞 ${esc(s.show)}</a></div>
+    ${s.txt ? `<p class="text-xs text-slate-400 mt-1">${esc(t(s.txt))}</p>` : ''}
+    ${s.maps ? `<a target="_blank" rel="noopener" href="${mapsSearch(s.maps)}" class="inline-block mt-1 text-xs text-sky-300">📍 ${esc(t('airMap'))} →</a>` : ''}</li>`).join('');
+}
+
 
 /* ============================================================
    RENDER & EVENTS
@@ -919,6 +1511,7 @@ function applyI18n() {
   document.documentElement.lang = state.lang;
   if ($('#passPrice')) $('#passPrice').textContent = `US$${PASS_PRICE_USD}`;
   $$('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  $$('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
   $$('.lang-btn').forEach(b => {
     b.className = 'lang-btn px-2.5 py-1 rounded-full text-xs font-semibold ' + (b.dataset.lang === state.lang ? 'bg-emerald-500 text-slate-950' : 'text-slate-400');
   });
@@ -926,7 +1519,7 @@ function applyI18n() {
   if (state.ref) { rn.textContent = `${t('refApplied')} ${state.ref}`; rn.classList.remove('hidden'); } else rn.classList.add('hidden');
 }
 function renderAll() {
-  applyI18n(); fillRadarSelects(); renderFx(); renderRadar(); renderPay(); renderNight(); renderSmarts(); renderPhrases(); renderPass();
+  applyI18n(); renderToday(); fillRadarSelects(); renderFx(); renderFindQuick(); renderFindResults(); renderRadar(); renderBill(); renderPay(); renderAirport(); renderNight(); renderSmarts(); renderSos(); renderPhrases(); renderPass();
 }
 
 document.addEventListener('click', e => {
@@ -936,11 +1529,16 @@ document.addEventListener('click', e => {
   if (rb) { state.rate = rb.dataset.rate; store.set(LS_RATE, state.rate); renderFx(); renderRadar(); renderNight(); return; }
   const fb = e.target.closest('[data-filter]');
   if (fb) { state.filter = fb.dataset.filter; renderNight(); return; }
+  const qb = e.target.closest('[data-quick]');
+  if (qb) { allowSearch(e, qb.dataset.quick); return; }
+  if (e.target.closest('#findGo')) { syncFindLink(); allowSearch(e, findQuery($('#findInput').value || '')); return; }
+  const sm = e.target.closest('[data-smart]');
+  if (sm) { const d = $$('#smartsList details')[+sm.dataset.smart]; if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'center' }); } return; }
   const sp = e.target.closest('[data-speak]');
   if (sp) { speak(PHRASES[+sp.dataset.speak].es); return; }
   if (e.target.closest('[data-open-checkout]')) { closeModals(); $('#checkoutMsg').classList.add('hidden'); openModal('#checkoutModal'); return; }
   if (e.target.closest('[data-open-restore]')) { closeModals(); $('#restoreMsg').textContent = ''; openModal('#restoreModal'); return; }
-  if (e.target.closest('[data-close]') || e.target.id === 'checkoutModal' || e.target.id === 'restoreModal') { closeModals(); return; }
+  if (e.target.closest('[data-close]') || ['checkoutModal', 'restoreModal', 'taxiModal'].includes(e.target.id)) { closeModals(); return; }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModals(); });
 
@@ -977,6 +1575,11 @@ $('#restoreForm').addEventListener('submit', async e => {
 ['#radarCat', '#radarHood'].forEach(s => $(s).addEventListener('change', renderRadar));
 $('#radarPrice').addEventListener('input', renderRadar);
 $('#payAmount').addEventListener('input', renderPay);
+['#billFood', '#billCover', '#billPeople', '#billKids'].forEach(sel => $(sel).addEventListener('input', renderBill));
+$('#findInput').addEventListener('input', () => { findMsg(''); syncFindLink(); renderFindResults(); });
+// Enter en el buscador = tocar el botón verde.
+$('#findForm').addEventListener('submit', e => { e.preventDefault(); syncFindLink(); $('#findGo').click(); });
+$('#findTaxi').addEventListener('click', openTaxiCard);
 if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => {};
 $('#year').textContent = new Date().getFullYear();
 
@@ -984,7 +1587,10 @@ readRef();
 $('#radarHood').innerHTML = ''; // filled by renderAll
 loadFx();
 if (!FREE_MODE) revalidatePass();
-setInterval(renderNight, 60000);
+setInterval(() => { renderNight(); renderToday(); }, 60000);
+// Cotización siempre al día: cada 10 minutos y al volver a la app si pasaron más de 5.
+setInterval(loadFx, 10 * 60000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - (state.fxTried || 0) > 5 * 60000) loadFx(); });
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
 </script>

@@ -4,14 +4,14 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 // Polar webhook -> trip_passes (BA FairPrice)
 // Eventos: order.paid (alta del pase), order.refunded (reembolso)
 // Secretos: POLAR_WEBHOOK_SECRET (el secreto del webhook en Polar, empieza con whsec_)
-//           PASS_DAYS (opcional, días del pase; por defecto 30)
+//           PASS_DAYS (opcional, días del pase; por defecto 7)
 // verify_jwt: false (Polar no manda token de Supabase; la seguridad es la firma)
 
 const supabase = createClient(
   Deno.env.get("SUPABASE_URL")!,
   Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
 );
-const PASS_DAYS = Number(Deno.env.get("PASS_DAYS") ?? "30") || 30;
+const PASS_DAYS = Number(Deno.env.get("PASS_DAYS") ?? "7") || 7;
 const enc = new TextEncoder();
 
 function b64ToBytes(b64: string): Uint8Array {
