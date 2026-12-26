@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#020617">
 <meta name="description" content="BA FairPrice (Chau Tourist Tax): live exchange rates, fair prices and street smarts for visitors in Buenos Aires.">
 <title>BA FairPrice · Chau Tourist Tax</title>
-<link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" href="/icon-192.png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="BA FairPrice">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1592,7 +1592,7 @@ setInterval(() => { renderNight(); renderToday(); }, 60000);
 setInterval(loadFx, 10 * 60000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - (state.fxTried || 0) > 5 * 60000) loadFx(); });
 
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js').catch(() => {});
 </script>
 </body>
 </html>
