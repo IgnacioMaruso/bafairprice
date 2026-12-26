@@ -279,6 +279,7 @@
 
   <footer class="text-center text-[11px] text-slate-500 py-6 space-y-1">
     <p data-i18n="disclaimer"></p>
+    <p><button type="button" data-open-terms class="underline text-slate-400" data-i18n="termsLink"></button><span id="supportLine"></span></p>
     <p>© <span id="year"></span> BA FairPrice</p>
   </footer>
 </main>
@@ -310,7 +311,7 @@
     <p id="refNote" class="hidden mt-3 text-xs text-sky-300"></p>
     <button type="button" id="goCheckout" class="mt-4 w-full rounded-xl bg-emerald-500 text-slate-950 font-bold py-3" data-i18n="payNow"></button>
     <p id="checkoutMsg" class="hidden mt-2 text-xs text-amber-300" data-i18n="checkoutSoon"></p>
-    <p class="mt-3 text-[11px] text-slate-500" data-i18n="checkoutFine"></p>
+    <p class="mt-3 text-[11px] text-slate-500"><span data-i18n="checkoutFine"></span> <button type="button" data-open-terms class="underline" data-i18n="termsLink"></button></p>
     <button type="button" data-open-restore class="mt-3 w-full text-sm text-sky-300 underline" data-i18n="haveIt"></button>
   </div>
 </div>
@@ -326,12 +327,37 @@
     <label class="block text-xs text-slate-400 mt-3">Email
       <input id="restoreEmail" type="email" required autocomplete="email" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100">
     </label>
-    <label class="block text-xs text-slate-400 mt-3">License key
-      <input id="restoreKey" type="text" required autocomplete="off" spellcheck="false" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 font-mono text-sm" placeholder="License key">
+    <label class="block text-xs text-slate-400 mt-3"><span data-i18n="restoreCodeLabel"></span>
+      <input id="restoreKey" type="text" required autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 font-mono text-sm uppercase" placeholder="ABCD1234">
     </label>
     <button type="submit" id="restoreBtn" class="mt-4 w-full rounded-xl bg-sky-500 text-slate-950 font-bold py-3" data-i18n="restoreBtn"></button>
     <p id="restoreMsg" class="mt-2 text-sm"></p>
   </form>
+</div>
+
+<!-- After payment -->
+<div id="paidModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center p-3" role="dialog" aria-modal="true">
+  <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-emerald-700 p-5 text-center">
+    <h3 class="text-lg font-bold text-emerald-300" data-i18n="paidTitle"></h3>
+    <p id="paidMsg" class="mt-3 text-sm text-slate-200"></p>
+    <div id="paidCodeBox" class="hidden mt-4 rounded-xl bg-slate-950 border border-slate-700 p-3">
+      <p class="text-xs text-slate-400" data-i18n="passCodeLbl"></p>
+      <p id="paidCode" class="text-2xl font-mono font-bold tracking-widest text-sky-300 select-all"></p>
+      <p class="text-[11px] text-slate-500 mt-1" data-i18n="paidCodeHint"></p>
+    </div>
+    <button type="button" data-close class="mt-4 w-full rounded-xl bg-emerald-500 text-slate-950 font-bold py-3" data-i18n="paidClose"></button>
+  </div>
+</div>
+
+<!-- Terms & refunds -->
+<div id="termsModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center p-3" role="dialog" aria-modal="true">
+  <div class="w-full max-w-md max-h-[85vh] overflow-y-auto rounded-2xl bg-slate-900 border border-slate-700 p-5">
+    <div class="flex justify-between items-start">
+      <h3 class="text-lg font-bold text-sky-300" data-i18n="termsTitle"></h3>
+      <button type="button" data-close class="text-slate-400 text-2xl leading-none" aria-label="Close">×</button>
+    </div>
+    <div id="termsBody" class="mt-2 space-y-2 text-sm text-slate-300"></div>
+  </div>
 </div>
 
 <!-- Taxi card -->
@@ -350,12 +376,16 @@
    CONFIG — edit these
    ============================================================ */
 // Pegá acá el Checkout Link de Polar (Products → tu pase → Checkout Links → Copy) cuando lo tengas.
-const POLAR_CHECKOUT_URL = '';
+const POLAR_CHECKOUT_URL = 'https://buy.polar.sh/polar_cl_CCNU3zrXF7EmwxvL7uUWqkuLiITsjUZ8yvHT40dQu0R';
 // Precio y duración del pase que se muestran en la app. Tienen que coincidir con el producto en Polar.
 const PASS_PRICE_USD = 10;
 const PASS_DAYS = 7;
 // FREE_MODE = true: todo gratis, sin límite, sin pase ni banners. Ponelo en false cuando quieras cobrar: ahí se activan el límite de usos gratis, los banners y el pase.
 const FREE_MODE = true;
+// Mail de soporte que ven los turistas (términos, reembolso y si el pase no se activa).
+const SUPPORT_EMAIL = '';
+// Días para pedir reembolso del pase.
+const REFUND_DAYS = 7;
 // Usos gratis por dispositivo cuando FREE_MODE = false: cada chequeo del Rip-Off Radar y cada búsqueda de lugares gasta uno.
 // Después aparece la oferta del pase. 0 = sin límite. Chequeo de cuenta, aeropuerto, SOS y consejos no gastan usos.
 const FREE_USES = 15;
@@ -365,7 +395,7 @@ const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_d8iOE1t5eIATEIX7Zo7Izw_GfoJv08U
 // Legacy anon key, used only as a fallback if the publishable key is rejected.
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN4YnRhYnhmdmJrcXJuaGpkbm52Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgwMTEyNzksImV4cCI6MjA5MzU4NzI3OX0.FIFmmMOihdQ5H69iSSLie7ublZSk9C0TOGz6lK1iVrI';
 
-// Función de Supabase que verifica el pase (email + license key de Polar).
+// Función de Supabase que verifica el pase: por el pago (checkout_id) o por email + código del pase.
 const PASS_CHECK_URL = 'https://cxbtabxfvbkqrnhjdnnv.supabase.co/functions/v1/polar-check';
 
 // Modules that need the Trip Pass. Remove 'afterdark' to make everything free.
@@ -379,6 +409,7 @@ const LS_FX = 'ba_fairprice_fx_v1';
 const LS_LANG = 'ba_fairprice_lang_v1';
 const LS_RATE = 'ba_fairprice_rate_v1';
 const LS_PASS = 'ba_fairprice_pass_v1';
+const LS_PENDING = 'ba_fairprice_pending_checkout_v1';
 const LS_REF = 'ba_fairprice_ref_v1';
 const LS_CHECKS = 'ba_fairprice_checks_v1';
 
@@ -748,6 +779,107 @@ const I18N_X = {
   }
 };
 Object.keys(I18N_X).forEach(l => Object.assign(I18N[l], I18N_X[l]));
+// Textos del pase pago (26/12/2026). Pisan los anteriores.
+const I18N_P = {
+  en: {
+    paidNotFound: 'We could not find a completed payment for this link. If you were charged, tap "I already have a pass" or write to us.',
+    perk2: 'BA After Dark venues with entry prices and directions', perk3: 'No banners for your whole trip',
+    checkoutFine: 'Secure payment by Polar. After paying you come back here and the pass turns on by itself. It does not renew.',
+    restoreTitle: 'Use your pass on this phone', restoreSub: 'Enter the email you paid with and your pass code. The code shows in the app right after you pay.', restoreCodeLabel: 'Pass code',
+    restoreNo: 'We could not find an active pass with that email and code.',
+    passCodeLbl: 'Your pass code', paidTitle: 'Thank you!', paidChecking: 'Turning on your pass…',
+    paidOk: 'Your Trip Pass is active until {date}.', paidCodeHint: 'Save it: with your email it turns on the pass on another phone.', paidClose: 'Start using it',
+    paidPending: 'Your payment is still being confirmed. Keep this page open, it updates by itself.',
+    paidFail: 'We could not confirm your payment yet. If you paid, open the app again in a few minutes and it will try again.',
+    paidRefunded: 'This purchase was refunded, so the pass is not active.',
+    termsLink: 'Terms, refunds & privacy', termsTitle: 'Terms, refunds & privacy',
+    contactLine: 'Help: {email}',
+    terms: [
+      ['What you get', 'A {days}-day Trip Pass for a one-time payment of US${price}: unlimited price checks and place searches, the BA After Dark venue list and no banners. Everything else in the app stays free. You get {uses} free price checks and searches before you need the pass.'],
+      ['How long it lasts', 'The pass starts when you pay and lasts {days} days. It does not renew and you are never charged again.'],
+      ['Payment', 'Payment is handled by Polar (polar.sh), the merchant of record, so your receipt comes from Polar. The final price, with any taxes for your country, is shown before you pay.'],
+      ['Another phone', 'Tap "I already have a pass" and enter the email you paid with and your pass code.'],
+      ['Refunds', 'If the pass does not work for you, write to us within {refund} days of buying and we refund it in full.'],
+      ['Prices and places', 'Prices, venues and opening hours are estimates to guide you. They change often, so check before you pay or go. Businesses set their own prices.'],
+      ['Privacy', 'To check your pass we keep the email you paid with, the purchase date and the purchase ID. We do not sell or share them for advertising. Your language and settings are saved only on your phone. Exchange rates come from DolarApi.com and map links open Google Maps.'],
+      ['Contact', '{email}']
+    ]
+  },
+  pt: {
+    paidNotFound: 'Não encontramos um pagamento concluído para este link. Se você foi cobrado, toque em "Já tenho um passe" ou fale com a gente.',
+    perk2: 'Lugares do BA After Dark com preço de entrada e rotas', perk3: 'Sem banners durante toda a viagem',
+    checkoutFine: 'Pagamento seguro via Polar. Depois de pagar você volta aqui e o passe é ativado sozinho. Não renova.',
+    restoreTitle: 'Usar seu passe neste celular', restoreSub: 'Digite o e-mail usado no pagamento e o código do passe. O código aparece no app logo depois de pagar.', restoreCodeLabel: 'Código do passe',
+    restoreNo: 'Não encontramos um passe ativo com esse e-mail e código.',
+    passCodeLbl: 'Seu código do passe', paidTitle: 'Obrigado!', paidChecking: 'Ativando seu passe…',
+    paidOk: 'Seu Passe de Viagem está ativo até {date}.', paidCodeHint: 'Guarde: com seu e-mail ele ativa o passe em outro celular.', paidClose: 'Começar a usar',
+    paidPending: 'Seu pagamento ainda está sendo confirmado. Deixe esta página aberta, ela atualiza sozinha.',
+    paidFail: 'Ainda não conseguimos confirmar seu pagamento. Se você pagou, abra o app de novo em alguns minutos e ele tenta outra vez.',
+    paidRefunded: 'Esta compra foi reembolsada, então o passe não está ativo.',
+    termsLink: 'Termos, reembolsos e privacidade', termsTitle: 'Termos, reembolsos e privacidade',
+    contactLine: 'Ajuda: {email}',
+    terms: [
+      ['O que inclui', 'Um Passe de Viagem de {days} dias por um pagamento único de US${price}: consultas de preço e buscas de lugares ilimitadas, a lista de lugares do BA After Dark e sem banners. O resto do app continua grátis. Você tem {uses} consultas e buscas grátis antes de precisar do passe.'],
+      ['Duração', 'O passe começa quando você paga e dura {days} dias. Não renova e você nunca é cobrado de novo.'],
+      ['Pagamento', 'O pagamento é feito pela Polar (polar.sh), que é a vendedora oficial, por isso o recibo vem da Polar. O preço final, com os impostos do seu país, aparece antes de pagar.'],
+      ['Outro celular', 'Toque em "Já tenho um passe" e digite o e-mail usado no pagamento e o código do passe.'],
+      ['Reembolsos', 'Se o passe não servir para você, escreva em até {refund} dias depois da compra e devolvemos o valor total.'],
+      ['Preços e lugares', 'Preços, lugares e horários são estimativas para orientar. Mudam com frequência, então confira antes de pagar ou ir. Cada estabelecimento define seus preços.'],
+      ['Privacidade', 'Para verificar seu passe guardamos o e-mail do pagamento, a data e o número da compra. Não vendemos nem compartilhamos para publicidade. Idioma e configurações ficam só no seu celular. O câmbio vem da DolarApi.com e os mapas abrem no Google Maps.'],
+      ['Contato', '{email}']
+    ]
+  },
+  es: {
+    paidNotFound: 'No encontramos un pago completo para este enlace. Si te cobraron, tocá "Ya tengo un pase" o escribinos.',
+    perk2: 'Lugares de BA After Dark con precio de entrada y rutas', perk3: 'Sin banners durante todo el viaje',
+    checkoutFine: 'Pago seguro con Polar. Después de pagar volvés acá y el pase se activa solo. No se renueva.',
+    restoreTitle: 'Usá tu pase en este celular', restoreSub: 'Ingresá el email con el que pagaste y el código del pase. El código aparece en la app apenas pagás.', restoreCodeLabel: 'Código del pase',
+    restoreNo: 'No encontramos un pase activo con ese email y ese código.',
+    passCodeLbl: 'Tu código del pase', paidTitle: '¡Gracias!', paidChecking: 'Activando tu pase…',
+    paidOk: 'Tu Pase de Viaje está activo hasta el {date}.', paidCodeHint: 'Guardalo: con tu email activa el pase en otro celular.', paidClose: 'Empezar a usarlo',
+    paidPending: 'Tu pago se está confirmando. Dejá esta página abierta, se actualiza sola.',
+    paidFail: 'Todavía no pudimos confirmar tu pago. Si pagaste, abrí la app de nuevo en unos minutos y vuelve a intentar.',
+    paidRefunded: 'Esta compra fue reembolsada, así que el pase no está activo.',
+    termsLink: 'Términos, reembolsos y privacidad', termsTitle: 'Términos, reembolsos y privacidad',
+    contactLine: 'Ayuda: {email}',
+    terms: [
+      ['Qué incluye', 'Un Pase de Viaje de {days} días por un pago único de US${price}: consultas de precio y búsquedas de lugares sin límite, la lista de lugares de BA After Dark y sin banners. El resto de la app sigue gratis. Tenés {uses} consultas y búsquedas gratis antes de necesitar el pase.'],
+      ['Duración', 'El pase empieza cuando pagás y dura {days} días. No se renueva y nunca se te vuelve a cobrar.'],
+      ['Pago', 'El pago lo procesa Polar (polar.sh), que es el vendedor oficial, por eso el recibo llega de Polar. El precio final, con los impuestos de tu país, se ve antes de pagar.'],
+      ['Otro celular', 'Tocá "Ya tengo pase" e ingresá el email con el que pagaste y el código del pase.'],
+      ['Reembolsos', 'Si el pase no te sirve, escribinos dentro de los {refund} días de la compra y te devolvemos el total.'],
+      ['Precios y lugares', 'Los precios, lugares y horarios son estimados para orientarte. Cambian seguido, así que confirmalos antes de pagar o ir. Cada comercio pone sus precios.'],
+      ['Privacidad', 'Para verificar tu pase guardamos el email del pago, la fecha y el número de compra. No los vendemos ni los compartimos para publicidad. El idioma y la configuración se guardan solo en tu celular. La cotización viene de DolarApi.com y los mapas abren en Google Maps.'],
+      ['Contacto', '{email}']
+    ]
+  },
+  de: {
+    paidNotFound: 'Für diesen Link haben wir keine abgeschlossene Zahlung gefunden. Wenn dir etwas abgebucht wurde, tippe auf „Ich habe schon einen Pass“ oder schreib uns.',
+    perk2: 'BA After Dark Locations mit Eintrittspreisen und Routen', perk3: 'Keine Banner während der ganzen Reise',
+    checkoutFine: 'Sichere Zahlung über Polar. Nach der Zahlung kommst du hierher zurück und der Pass ist sofort aktiv. Keine Verlängerung.',
+    restoreTitle: 'Pass auf diesem Handy nutzen', restoreSub: 'Gib die E-Mail deiner Zahlung und deinen Pass-Code ein. Der Code erscheint direkt nach der Zahlung in der App.', restoreCodeLabel: 'Pass-Code',
+    restoreNo: 'Kein aktiver Pass mit dieser E-Mail und diesem Code gefunden.',
+    passCodeLbl: 'Dein Pass-Code', paidTitle: 'Danke!', paidChecking: 'Dein Pass wird aktiviert…',
+    paidOk: 'Dein Reisepass ist aktiv bis {date}.', paidCodeHint: 'Speichere ihn: mit deiner E-Mail aktiviert er den Pass auf einem anderen Handy.', paidClose: 'Jetzt loslegen',
+    paidPending: 'Deine Zahlung wird noch bestätigt. Lass diese Seite offen, sie aktualisiert sich selbst.',
+    paidFail: 'Wir konnten deine Zahlung noch nicht bestätigen. Wenn du bezahlt hast, öffne die App in ein paar Minuten erneut.',
+    paidRefunded: 'Dieser Kauf wurde erstattet, daher ist der Pass nicht aktiv.',
+    termsLink: 'Bedingungen, Erstattung & Datenschutz', termsTitle: 'Bedingungen, Erstattung & Datenschutz',
+    contactLine: 'Hilfe: {email}',
+    terms: [
+      ['Was du bekommst', 'Einen {days}-Tage-Reisepass für eine einmalige Zahlung von US${price}: unbegrenzte Preis-Checks und Ortssuchen, die BA After Dark Locations und keine Banner. Alles andere in der App bleibt gratis. Vor dem Pass hast du {uses} Gratis-Checks und -Suchen.'],
+      ['Laufzeit', 'Der Pass beginnt mit der Zahlung und gilt {days} Tage. Er verlängert sich nicht und du zahlst nie erneut.'],
+      ['Zahlung', 'Die Zahlung wickelt Polar (polar.sh) als offizieller Verkäufer ab, deshalb kommt die Quittung von Polar. Der Endpreis mit den Steuern deines Landes wird vor der Zahlung angezeigt.'],
+      ['Anderes Handy', 'Tippe auf „Ich habe schon einen Pass“ und gib die E-Mail deiner Zahlung und deinen Pass-Code ein.'],
+      ['Erstattung', 'Wenn der Pass dir nichts bringt, schreib uns innerhalb von {refund} Tagen nach dem Kauf und wir erstatten den vollen Betrag.'],
+      ['Preise und Orte', 'Preise, Locations und Öffnungszeiten sind Schätzungen zur Orientierung. Sie ändern sich oft, prüfe sie vor dem Zahlen oder Hingehen. Die Geschäfte legen ihre Preise selbst fest.'],
+      ['Datenschutz', 'Zur Prüfung deines Passes speichern wir die E-Mail der Zahlung, das Kaufdatum und die Kaufnummer. Wir verkaufen sie nicht und teilen sie nicht für Werbung. Sprache und Einstellungen bleiben nur auf deinem Handy. Wechselkurse kommen von DolarApi.com, Kartenlinks öffnen Google Maps.'],
+      ['Kontakt', '{email}']
+    ]
+  }
+};
+Object.keys(I18N_P).forEach(l => Object.assign(I18N[l], I18N_P[l]));
+
 
 /* ============================================================
    DATA
@@ -1305,6 +1437,7 @@ function speak(text) {
    ============================================================ */
 function renderPass() {
   if (FREE_MODE) {
+    $$('[data-open-terms]').forEach(b => b.classList.add('hidden'));
     ['#passStatus','#promoBanner','#bottomBar','#passOffer'].forEach(sel => $(sel) && $(sel).classList.add('hidden'));
     document.body.classList.remove('pb-28');
     return;
@@ -1312,13 +1445,14 @@ function renderPass() {
   const active = hasPass();
   const box = $('#passStatus');
   if (active) {
-    const d = new Date(state.pass.expires_at).toLocaleDateString(LOCALE[state.lang], { dateStyle: 'medium' });
-    box.textContent = `${t('passActive')} ${d}`; box.classList.remove('hidden');
+    const d = fmtPassDate(state.pass.expires_at);
+    box.textContent = `${t('passActive')} ${d}` + (state.pass.code ? ` · ${t('passCodeLbl')}: ${state.pass.code}` : ''); box.classList.remove('hidden');
   } else if (state.pass && state.pass.expires_at) {
     box.textContent = t('passExpired'); box.classList.remove('hidden');
   } else box.classList.add('hidden');
   $('#promoBanner').classList.toggle('hidden', active);
   $('#bottomBar').classList.toggle('hidden', active);
+  $('#passOffer').classList.toggle('hidden', active);
   document.body.classList.toggle('pb-28', !active);
 }
 
@@ -1340,32 +1474,92 @@ function checkoutUrl() {
   } catch { return null; }
 }
 
-async function rpcCheckPass(email, key) {
+async function rpcCheckPass(body) {
   const call = apikey => fetch(PASS_CHECK_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', apikey },
-    body: JSON.stringify({ email, key })
+    body: JSON.stringify(body)
   });
   let res = await call(SUPABASE_PUBLISHABLE_KEY);
   if (res.status === 401 || res.status === 403) res = await call(SUPABASE_ANON_KEY);
   if (!res.ok) throw new Error('check ' + res.status);
-  return res.json(); // { active: boolean, expires_at?: string }
+  return res.json(); // { active, pending?, refunded?, expires_at, email, checkout_id, code }
+}
+function passQuery(p) {
+  if (!p) return null;
+  if (p.checkout_id) return { checkout_id: p.checkout_id };
+  if (p.email && (p.code || p.key)) return { email: p.email, code: p.code || p.key };
+  return null;
+}
+function savePass(r) {
+  state.pass = { checkout_id: r.checkout_id || null, email: r.email || null, code: r.code || null, active: !!r.active, expires_at: r.expires_at, checked_at: new Date().toISOString() };
+  store.set(LS_PASS, state.pass);
+  renderPass(); renderNight();
+}
+const fmtPassDate = iso => new Date(iso).toLocaleDateString(LOCALE[state.lang], { dateStyle: 'medium' });
+// Después de pagar, Polar vuelve a la app con ?checkout_id=... y el pase se activa solo.
+async function activateFromCheckout() {
+  const params = new URLSearchParams(location.search);
+  const fromUrl = params.get('checkout_id');
+  if (fromUrl) {
+    params.delete('checkout_id');
+    const q = params.toString();
+    try { history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash); } catch {}
+  }
+  const id = fromUrl || store.get(LS_PENDING, null);
+  if (!id || !/^[0-9a-f-]{36}$/i.test(id)) return;
+  if (state.pass && state.pass.checkout_id === id.toLowerCase() && hasPass()) { store.set(LS_PENDING, null); return; }
+  store.set(LS_PENDING, id);
+  const msg = $('#paidMsg');
+  $('#paidCodeBox').classList.add('hidden');
+  if (fromUrl) { closeModals(); msg.textContent = t('paidChecking'); openModal('#paidModal'); }
+  for (let i = 0; i < 12; i++) {
+    let r = null;
+    try { r = await rpcCheckPass({ checkout_id: id }); } catch { r = null; }
+    if (r && r.active) {
+      store.set(LS_PENDING, null);
+      savePass(r);
+      msg.textContent = t('paidOk').replace('{date}', fmtPassDate(r.expires_at));
+      $('#paidCode').textContent = r.code || '';
+      $('#paidCodeBox').classList.toggle('hidden', !r.code);
+      if (!fromUrl) openModal('#paidModal');
+      return;
+    }
+    if (r && (r.refunded || (!r.pending && !r.error))) {
+      store.set(LS_PENDING, null);
+      if (fromUrl) msg.textContent = r.refunded ? t('paidRefunded') : t('paidNotFound') + (SUPPORT_EMAIL ? ' ' + t('contactLine').replace('{email}', SUPPORT_EMAIL) : '');
+      return;
+    }
+    if (fromUrl && r && r.pending) msg.textContent = t('paidPending');
+    await new Promise(res => setTimeout(res, 4000));
+  }
+  if (fromUrl) msg.textContent = t('paidFail');
+}
+function renderTerms() {
+  const email = SUPPORT_EMAIL || '';
+  const fill = x => String(x).replace(/\{days\}/g, PASS_DAYS).replace(/\{price\}/g, PASS_PRICE_USD).replace(/\{uses\}/g, FREE_USES).replace(/\{refund\}/g, REFUND_DAYS).replace(/\{email\}/g, email);
+  const all = I18N[state.lang].terms || I18N.en.terms;
+  // Sin mail de soporte no se muestra la fila de contacto.
+  const rows = email ? all : all.filter(r => !/\{email\}/.test(r[1]));
+  $('#termsBody').innerHTML = rows.map(([h, b]) => `<p><span class="font-semibold text-slate-100">${esc(fill(h))}.</span> ${esc(fill(b))}</p>`).join('');
+  $('#supportLine').textContent = email ? ' · ' + t('contactLine').replace('{email}', email) : '';
 }
 
+
 async function revalidatePass() {
-  const p = state.pass;
-  if (!p || !p.email || !p.key) return;
+  const p = state.pass, q = passQuery(p);
+  if (!q) return;
   try {
-    const r = await rpcCheckPass(p.email, p.key);
-    state.pass = { ...p, active: !!r.active, expires_at: r.expires_at || p.expires_at, checked_at: new Date().toISOString() };
-    if (!r.active) state.pass.active = false;
+    const r = await rpcCheckPass(q);
+    if (r.error) return; // servidor con problemas: no le sacamos el pase a nadie
+    state.pass = { ...p, active: !!r.active, expires_at: r.expires_at || p.expires_at, code: r.code || p.code, checked_at: new Date().toISOString() };
     store.set(LS_PASS, state.pass);
     renderPass(); renderNight();
   } catch { /* offline: keep the saved state until it expires */ }
 }
 
 function openModal(id) { $(id).classList.remove('hidden'); }
-function closeModals() { $$('#checkoutModal,#restoreModal,#taxiModal').forEach(m => m.classList.add('hidden')); }
+function closeModals() { $$('#checkoutModal,#restoreModal,#taxiModal,#paidModal,#termsModal').forEach(m => m.classList.add('hidden')); }
 
 /* ============================================================
    USO GRATIS / LÍMITE (para cuando se cobre)
@@ -1510,7 +1704,7 @@ function applyI18n() {
   if (state.ref) { rn.textContent = `${t('refApplied')} ${state.ref}`; rn.classList.remove('hidden'); } else rn.classList.add('hidden');
 }
 function renderAll() {
-  applyI18n(); renderToday(); fillRadarSelects(); renderFx(); renderFindQuick(); renderFindResults(); renderRadar(); renderBill(); renderPay(); renderAirport(); renderNight(); renderSmarts(); renderSos(); renderPhrases(); renderPass();
+  applyI18n(); renderToday(); fillRadarSelects(); renderFx(); renderFindQuick(); renderFindResults(); renderRadar(); renderBill(); renderPay(); renderAirport(); renderNight(); renderSmarts(); renderSos(); renderPhrases(); renderPass(); renderTerms();
 }
 
 document.addEventListener('click', e => {
@@ -1529,7 +1723,8 @@ document.addEventListener('click', e => {
   if (sp) { speak(PHRASES[+sp.dataset.speak].es); return; }
   if (e.target.closest('[data-open-checkout]')) { closeModals(); $('#checkoutMsg').classList.add('hidden'); openModal('#checkoutModal'); return; }
   if (e.target.closest('[data-open-restore]')) { closeModals(); $('#restoreMsg').textContent = ''; openModal('#restoreModal'); return; }
-  if (e.target.closest('[data-close]') || ['checkoutModal', 'restoreModal', 'taxiModal'].includes(e.target.id)) { closeModals(); return; }
+  if (e.target.closest('[data-open-terms]')) { closeModals(); renderTerms(); openModal('#termsModal'); return; }
+  if (e.target.closest('[data-close]') || ['checkoutModal', 'restoreModal', 'taxiModal', 'paidModal', 'termsModal'].includes(e.target.id)) { closeModals(); return; }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModals(); });
 
@@ -1542,18 +1737,16 @@ $('#goCheckout').addEventListener('click', () => {
 $('#restoreForm').addEventListener('submit', async e => {
   e.preventDefault();
   const email = $('#restoreEmail').value.trim().toLowerCase();
-  const key = $('#restoreKey').value.trim();
+  const code = $('#restoreKey').value.replace(/\s+/g, '').trim();
   const msg = $('#restoreMsg'), btn = $('#restoreBtn');
-  if (!email || !key) return;
+  if (!email || !code) return;
   btn.disabled = true; msg.className = 'mt-2 text-sm text-slate-300'; msg.textContent = t('restoreChecking');
   try {
-    const r = await rpcCheckPass(email, key);
+    const r = await rpcCheckPass({ email, code });
+    if (r && r.error) throw new Error(r.error);
     if (r && r.active) {
-      state.pass = { email, key, active: true, expires_at: r.expires_at, checked_at: new Date().toISOString() };
-      store.set(LS_PASS, state.pass);
-      const d = new Date(r.expires_at).toLocaleDateString(LOCALE[state.lang], { dateStyle: 'medium' });
-      msg.className = 'mt-2 text-sm text-emerald-300'; msg.textContent = `${t('restoreOk')} ${d} 🎉`;
-      renderPass(); renderNight();
+      savePass({ ...r, email: r.email || email });
+      msg.className = 'mt-2 text-sm text-emerald-300'; msg.textContent = `${t('restoreOk')} ${fmtPassDate(r.expires_at)} 🎉`;
       setTimeout(closeModals, 1400);
     } else {
       msg.className = 'mt-2 text-sm text-rose-300'; msg.textContent = t('restoreNo');
@@ -1577,7 +1770,10 @@ $('#year').textContent = new Date().getFullYear();
 readRef();
 $('#radarHood').innerHTML = ''; // filled by renderAll
 loadFx();
+
 if (!FREE_MODE) revalidatePass();
+// Corre también con FREE_MODE = true, así se puede probar la vuelta desde Polar sin cobrar.
+activateFromCheckout();
 setInterval(() => { renderNight(); renderToday(); }, 60000);
 // Cotización siempre al día: cada 10 minutos y al volver a la app si pasaron más de 5.
 setInterval(loadFx, 10 * 60000);

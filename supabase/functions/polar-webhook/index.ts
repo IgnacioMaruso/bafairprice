@@ -4,6 +4,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 // Polar webhook -> trip_passes (BA FairPrice)
 // Eventos: order.paid (alta del pase), order.refunded (reembolso)
 // Secretos: POLAR_WEBHOOK_SECRET (el secreto del webhook en Polar, empieza con whsec_)
+//           POLAR_PRODUCT_ID (opcional, solo se toman pedidos de ese producto)
 //           PASS_DAYS (opcional, días del pase; por defecto 7)
 // verify_jwt: false (Polar no manda token de Supabase; la seguridad es la firma)
 
@@ -75,25 +76,40 @@ Deno.serve(async (req) => {
 
   try {
     if (type === "order.paid") {
-      const now = Date.now();
-      const row = {
+      const product = Deno.env.get("POLAR_PRODUCT_ID");
+      if (product && o.product_id && o.product_id !== product) return json({ ok: true, skipped: "other product" }, 202);
+      const start = new Date(o.created_at ?? Date.now()).getTime();
+      const checkoutId = o.checkout_id ? String(o.checkout_id).toLowerCase() : null;
+      const info = {
         polar_order_id: String(o.id),
         polar_customer_id: o.customer_id != null ? String(o.customer_id) : null,
+        polar_checkout_id: checkoutId,
         email: String(o.customer?.email ?? "").toLowerCase().trim(),
         amount_usd: typeof o.total_amount === "number" ? o.total_amount / 100 : 0,
-        status: "active",
         partner_ref: await validPartner(o.metadata?.reference_id ?? o.metadata?.ref),
-        starts_at: new Date(now).toISOString(),
-        expires_at: new Date(now + PASS_DAYS * 86400000).toISOString(),
       };
-      if (!row.email) return json({ ok: true, skipped: "no email" });
-      const { error } = await supabase.from("trip_passes").upsert(row, { onConflict: "polar_order_id" });
+      if (!info.email) return json({ ok: true, skipped: "no email" }, 202);
+      // Si la app ya activó el pase con ese pago, se completa esa fila sin cambiar las fechas.
+      const { data: existing } = checkoutId
+        ? await supabase.from("trip_passes").select("id").eq("polar_checkout_id", checkoutId).maybeSingle()
+        : { data: null };
+      const { error } = existing
+        ? await supabase.from("trip_passes").update(info).eq("id", existing.id)
+        : await supabase.from("trip_passes").upsert({
+            ...info, status: "active",
+            starts_at: new Date(start).toISOString(),
+            expires_at: new Date(start + PASS_DAYS * 86400000).toISOString(),
+          }, { onConflict: "polar_order_id" });
       if (error) throw error;
     } else if (type === "order.refunded") {
       // Solo un reembolso total corta el pase; uno parcial lo deja activo.
-      if (o.status !== "refunded") return json({ ok: true, skipped: o.status });
-      const { error } = await supabase.from("trip_passes").update({ status: "refunded" }).eq("polar_order_id", String(o.id));
-      if (error) throw error;
+      if (o.status !== "refunded") return json({ ok: true, skipped: o.status }, 202);
+      const r1 = await supabase.from("trip_passes").update({ status: "refunded" }).eq("polar_order_id", String(o.id));
+      if (r1.error) throw r1.error;
+      if (o.checkout_id) {
+        const r2 = await supabase.from("trip_passes").update({ status: "refunded" }).eq("polar_checkout_id", String(o.checkout_id).toLowerCase());
+        if (r2.error) throw r2.error;
+      }
     } else {
       return json({ ok: true, ignored: type }, 202);
     }
