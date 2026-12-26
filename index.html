@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="BA FairPrice">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="claude:search" content="A dark, mobile-first travel helper for visitors to Buenos Aires. It shows live Dollar Blue, MEP and official exchange rates, finds places on Google Maps, checks whether a quoted price or a restaurant bill is fair, compares paying by card or cash, explains airport transfers with dated prices, lists emergency numbers, holidays, nightlife, parrillas and tango, street-scam tips and Spanish survival phrases in four languages.">
+<meta name="claude:search" content="A dark, mobile-first travel helper for visitors to Buenos Aires. It shows live Dollar Blue and official exchange rates, finds places on Google Maps, checks whether a quoted price or a restaurant bill is fair, compares paying by card or cash, explains airport transfers with dated prices, lists emergency numbers, holidays, nightlife, parrillas and tango, street-scam tips and Spanish survival phrases in four languages.">
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
   html,body{background:#020617}
@@ -86,7 +86,6 @@
       <h2 class="font-semibold text-sky-300" data-i18n="fxTitle"></h2>
       <div class="flex bg-slate-950 rounded-full p-1 border border-slate-800 text-xs" role="group">
         <button type="button" class="rate-btn px-3 py-1 rounded-full font-semibold" data-rate="blue">Blue</button>
-        <button type="button" class="rate-btn px-3 py-1 rounded-full font-semibold" data-rate="mep">MEP</button>
         <button type="button" class="rate-btn px-3 py-1 rounded-full font-semibold" data-rate="oficial">BCRA</button>
       </div>
     </div>
@@ -102,7 +101,6 @@
         <p class="text-[11px] text-slate-500" id="fxOfSub"></p>
       </div>
     </div>
-    <div class="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 mt-3 flex justify-between items-baseline text-sm"><span class="text-slate-400" data-i18n="fxMep"></span><span id="fxMepVal" class="font-semibold text-amber-300">—</span></div>
     <div class="grid grid-cols-2 gap-3 mt-3 text-sm">
       <div class="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2"><span class="text-slate-400">1 EUR ≈ </span><span id="fxEur" class="font-semibold">—</span></div>
       <div class="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2"><span class="text-slate-400">1 BRL ≈ </span><span id="fxBrl" class="font-semibold">—</span></div>
@@ -175,12 +173,8 @@
     </div>
     <div id="billResult" class="mt-3 rounded-xl border border-slate-800 bg-slate-950 p-3 text-sm space-y-1"></div>
     <ul class="mt-3 space-y-2 text-sm text-slate-300">
-      <li>📋 <span data-i18n="billRule1"></span></li>
-      <li>💧 <span data-i18n="billRule2"></span></li>
-      <li>💵 <span data-i18n="billRule3"></span></li>
       <li>☎️ <span data-i18n="billRule4"></span> <a href="tel:147" class="text-sky-300 font-semibold underline" data-i18n="billCall"></a></li>
     </ul>
-    <p class="text-[11px] text-slate-500 mt-2" data-i18n="billLaw"></p>
   </section>
 
   <!-- 4. Payment simulator -->
@@ -259,8 +253,6 @@
       <a target="_blank" rel="noopener" class="flex-1 text-center rounded-xl border border-slate-600 py-2 text-sm" data-quick="farmacia" data-i18n="qPharmacy"></a>
       <a target="_blank" rel="noopener" class="flex-1 text-center rounded-xl border border-slate-600 py-2 text-sm" data-quick="hospital guardia" data-i18n="qHospital"></a>
     </div>
-    <p class="mt-3 text-sm text-slate-300">🏥 <span data-i18n="sosHealth"></span></p>
-    <p class="mt-2 text-sm text-slate-300">🚰 <span data-i18n="sosWater"></span></p>
     <p class="text-[11px] text-slate-500 mt-2" data-i18n="sosSrc"></p>
   </section>
 
@@ -412,7 +404,7 @@ const I18N = {
     payCard: 'Contactless card', payCash: 'Cash ARS (~10% off)',
     payCardSub: 'at official rate', payCashSub: 'at Blue rate, −10% cash discount',
     paySaveCash: 'Paying cash saves you about', paySaveCard: 'Here the card is cheaper by about',
-    payTip1: 'Use an international Visa/Mastercard contactless card in shops and restaurants. Many foreign cards get a rate close to the Blue/MEP rate; check your bank app.',
+    payTip1: 'Use an international Visa/Mastercard contactless card in shops and restaurants. Many foreign cards get a rate close to the Blue rate; check your bank app.',
     payTip2: 'Subte (metro), buses and commuter trains take contactless Visa or Mastercard cards, foreign ones too, and your phone. You pay the same fare as with a SUBE card. See Street Smarts for how.',
     payWarn: 'Mercado Pago and MODO QR payments require an Argentine DNI. Do not count on them.',
     nightTitle: '🌙 BA After Dark', nightSub: 'Porteños go out late. Here is the real timeline of a night out.',
@@ -452,7 +444,7 @@ const I18N = {
     payCard: 'Cartão por aproximação', payCash: 'Dinheiro ARS (~10% off)',
     payCardSub: 'na cotação oficial', payCashSub: 'na cotação Blue, −10% em dinheiro',
     paySaveCash: 'Pagando em dinheiro você economiza cerca de', paySaveCard: 'Aqui o cartão sai mais barato, cerca de',
-    payTip1: 'Use cartão internacional Visa/Mastercard por aproximação em lojas e restaurantes. Muitos cartões estrangeiros recebem uma cotação próxima do Blue/MEP; confira no app do seu banco.',
+    payTip1: 'Use cartão internacional Visa/Mastercard por aproximação em lojas e restaurantes. Muitos cartões estrangeiros recebem uma cotação próxima do Blue; confira no app do seu banco.',
     payTip2: 'Metrô (Subte), ônibus e trens urbanos aceitam cartão Visa ou Mastercard por aproximação, inclusive estrangeiro, e o celular. A tarifa é a mesma do cartão SUBE. Veja como em Street Smarts.',
     payWarn: 'Mercado Pago e MODO (QR) exigem DNI argentino. Não conte com eles.',
     nightTitle: '🌙 BA After Dark', nightSub: 'Portenho sai tarde. Esta é a linha do tempo real de uma noite.',
@@ -492,7 +484,7 @@ const I18N = {
     payCard: 'Tarjeta contactless', payCash: 'Efectivo ARS (~10% off)',
     payCardSub: 'a cotización oficial', payCashSub: 'a cotización Blue, −10% en efectivo',
     paySaveCash: 'Pagando en efectivo ahorrás cerca de', paySaveCard: 'Acá la tarjeta sale más barata, cerca de',
-    payTip1: 'Usá una tarjeta internacional Visa/Mastercard contactless en comercios y restaurantes. Muchas tarjetas extranjeras reciben una cotización cercana al Blue/MEP; revisalo en la app de tu banco.',
+    payTip1: 'Usá una tarjeta internacional Visa/Mastercard contactless en comercios y restaurantes. Muchas tarjetas extranjeras reciben una cotización cercana al Blue; revisalo en la app de tu banco.',
     payTip2: 'El Subte, los colectivos y los trenes aceptan tarjeta Visa o Mastercard contactless, también extranjera, y el celular. Pagás la misma tarifa que con la SUBE. Mirá cómo en Street Smarts.',
     payWarn: 'Mercado Pago y MODO (QR) piden DNI argentino. No cuentes con ellos.',
     nightTitle: '🌙 BA After Dark', nightSub: 'El porteño sale tarde. Esta es la línea de tiempo real de una salida.',
@@ -532,7 +524,7 @@ const I18N = {
     payCard: 'Kontaktlose Karte', payCash: 'Bar ARS (~10% Rabatt)',
     payCardSub: 'zum offiziellen Kurs', payCashSub: 'zum Blue-Kurs, −10% Barrabatt',
     paySaveCash: 'Bar zahlen spart dir etwa', paySaveCard: 'Hier ist die Karte günstiger, um etwa',
-    payTip1: 'Nutze eine internationale Visa/Mastercard kontaktlos in Geschäften und Restaurants. Viele ausländische Karten bekommen einen Kurs nahe am Blue/MEP; prüfe es in deiner Bank-App.',
+    payTip1: 'Nutze eine internationale Visa/Mastercard kontaktlos in Geschäften und Restaurants. Viele ausländische Karten bekommen einen Kurs nahe am Blue; prüfe es in deiner Bank-App.',
     payTip2: 'U-Bahn (Subte), Busse und Vorortzüge nehmen kontaktlose Visa- oder Mastercard-Karten, auch ausländische, und das Handy. Der Fahrpreis ist derselbe wie mit der SUBE-Karte. Wie es geht, steht unter Street Smarts.',
     payWarn: 'Mercado Pago und MODO (QR) brauchen einen argentinischen DNI. Verlass dich nicht darauf.',
     nightTitle: '🌙 BA After Dark', nightSub: 'Porteños gehen spät aus. So sieht eine echte Nacht aus.',
@@ -561,9 +553,9 @@ const I18N_X = {
   en: {
     navFind: '🔎 Find', navBill: '🧾 Bill check', navAirport: '✈️ Airport', navSos: '🆘 SOS',
     nightTitle: '🌙 BA After Dark: eat, drink, dance',
-    fxHint: 'Blue = what exchange houses pay for your cash dollars. MEP = close to what foreign Visa and Mastercard cards get (it varies by bank). BCRA = the official bank rate. Prices in the app use the rate you pick.',
-    fxMep: 'MEP (≈ foreign cards)', fxAuto: 'Refreshes by itself every 10 minutes while the app is open.',
-    payCardSub: 'at the MEP rate, like most foreign cards',
+    fxHint: 'Blue = what exchange houses pay for your cash dollars. BCRA = the official bank rate. Prices in the app use the rate you pick.',
+    fxAuto: 'Refreshes by itself every 10 minutes while the app is open.',
+    payCardSub: 'at the rate most foreign cards get',
     payTip3: 'Always pay in pesos. If the card machine offers to charge you in your home currency, say no: that conversion is worse.',
     payTip4: 'ATMs charge high fees and give small amounts per withdrawal. Use them only as a backup.',
     payTip5: 'Western Union and exchange houses are closed on weekends and holidays, and branches can run out of cash, so change money early in the week.',
@@ -579,7 +571,7 @@ const I18N_X = {
     findPh: 'e.g. pharmacy, Florida 100, Don Julio', findBtn: 'Search on Google Maps', findQuick: 'Quick searches', findInApp: 'In this app',
     findTaxi: 'Show to the taxi driver', taxiTitle: 'Please take me to:', taxiHint: 'Show this screen to the driver.', findEmpty: 'Type what you are looking for first.',
     qPharmacy: '💊 Pharmacy', qExchange: '💱 Exchange house', qWU: '🏦 Western Union', qAtm: '🏧 ATM', qMarket: '🛒 Supermarket', qHospital: '🏥 Emergency room', qSubte: '🚇 Subte station', qIce: '🍦 Ice cream', qParrilla: '🥩 Parrilla', qPolice: '👮 Tourist police',
-    billTitle: '🧾 Restaurant bill check', billSub: 'Check the bill before you pay. Buenos Aires law says what the table charge must include.',
+    billTitle: '🧾 Restaurant bill check', billSub: 'Check the bill before you pay: total, cubierto (table charge) and suggested tip.',
     billFood: 'Food and drinks (ARS)', billCover: 'Cubierto per person (ARS)', billPeople: 'People', billKids: 'Children under 12',
     billTotal: 'Bill total', billTip: 'Suggested tip, 10% in cash', billGrand: 'You pay in total',
     billRule1: 'The cubierto (table charge) must be announced, with its price, at the entrance and on the menu.',
@@ -610,9 +602,9 @@ const I18N_X = {
   pt: {
     navFind: '🔎 Buscar', navBill: '🧾 Conta', navAirport: '✈️ Aeroporto', navSos: '🆘 SOS',
     nightTitle: '🌙 BA After Dark: comer, beber, dançar',
-    fxHint: 'Blue = o que as casas de câmbio pagam pelos seus dólares em espécie. MEP = perto do que recebem os cartões Visa e Mastercard estrangeiros (varia por banco). BCRA = cotação oficial. Os preços do app usam a cotação escolhida.',
-    fxMep: 'MEP (≈ cartões estrangeiros)', fxAuto: 'Atualiza sozinho a cada 10 minutos com o app aberto.',
-    payCardSub: 'na cotação MEP, como a maioria dos cartões estrangeiros',
+    fxHint: 'Blue = o que as casas de câmbio pagam pelos seus dólares em espécie. BCRA = a cotação oficial dos bancos. Os preços do app usam a cotação escolhida.',
+    fxAuto: 'Atualiza sozinho a cada 10 minutos com o app aberto.',
+    payCardSub: 'na cotação que a maioria dos cartões estrangeiros recebe',
     payTip3: 'Pague sempre em pesos. Se a maquininha oferecer cobrar na sua moeda, diga não: essa conversão é pior.',
     payTip4: 'Os caixas eletrônicos cobram tarifas altas e liberam pouco por saque. Use só como reserva.',
     payTip5: 'A Western Union e as casas de câmbio fecham nos fins de semana e feriados, e as agências podem ficar sem dinheiro. Troque no começo da semana.',
@@ -628,7 +620,7 @@ const I18N_X = {
     findPh: 'ex.: farmácia, Florida 100, Don Julio', findBtn: 'Buscar no Google Maps', findQuick: 'Buscas rápidas', findInApp: 'Neste app',
     findTaxi: 'Mostrar ao taxista', taxiTitle: 'Por favor, me leve a:', taxiHint: 'Mostre esta tela ao motorista.', findEmpty: 'Primeiro digite o que você procura.',
     qPharmacy: '💊 Farmácia', qExchange: '💱 Casa de câmbio', qWU: '🏦 Western Union', qAtm: '🏧 Caixa eletrônico', qMarket: '🛒 Supermercado', qHospital: '🏥 Pronto-socorro', qSubte: '🚇 Estação de metrô', qIce: '🍦 Sorvete', qParrilla: '🥩 Parrilla', qPolice: '👮 Polícia turística',
-    billTitle: '🧾 Conferir a conta do restaurante', billSub: 'Confira a conta antes de pagar. A lei de Buenos Aires diz o que o couvert precisa incluir.',
+    billTitle: '🧾 Conferir a conta do restaurante', billSub: 'Confira a conta antes de pagar: total, cubierto (couvert) e gorjeta sugerida.',
     billFood: 'Comida e bebida (ARS)', billCover: 'Cubierto por pessoa (ARS)', billPeople: 'Pessoas', billKids: 'Crianças até 12 anos',
     billTotal: 'Total da conta', billTip: 'Gorjeta sugerida, 10% em dinheiro', billGrand: 'Você paga no total',
     billRule1: 'O cubierto (couvert) precisa estar informado, com o preço, na entrada e no cardápio.',
@@ -659,9 +651,9 @@ const I18N_X = {
   es: {
     navFind: '🔎 Buscar', navBill: '🧾 Cuenta', navAirport: '✈️ Aeropuerto', navSos: '🆘 SOS',
     nightTitle: '🌙 BA After Dark: comer, tomar, bailar',
-    fxHint: 'Blue = lo que te pagan en una casa de cambio por tus dólares billete. MEP = parecido a lo que reciben las tarjetas Visa y Mastercard extranjeras (depende del banco). BCRA = cotización oficial. Los precios de la app usan la cotización que elijas.',
-    fxMep: 'MEP (≈ tarjetas extranjeras)', fxAuto: 'Se actualiza sola cada 10 minutos con la app abierta.',
-    payCardSub: 'a cotización MEP, como la mayoría de las tarjetas extranjeras',
+    fxHint: 'Blue = lo que te pagan en una casa de cambio por tus dólares billete. BCRA = la cotización oficial de los bancos. Los precios de la app usan la cotización que elijas.',
+    fxAuto: 'Se actualiza sola cada 10 minutos con la app abierta.',
+    payCardSub: 'a la cotización que reciben la mayoría de las tarjetas extranjeras',
     payTip3: 'Pagá siempre en pesos. Si el posnet ofrece cobrarte en tu moneda, decí que no: esa conversión es peor.',
     payTip4: 'Los cajeros cobran comisiones altas y dan poca plata por extracción. Usalos solo de respaldo.',
     payTip5: 'Western Union y las casas de cambio cierran los fines de semana y feriados, y las sucursales se pueden quedar sin efectivo. Cambiá a principio de semana.',
@@ -677,7 +669,7 @@ const I18N_X = {
     findPh: 'ej.: farmacia, Florida 100, Don Julio', findBtn: 'Buscar en Google Maps', findQuick: 'Búsquedas rápidas', findInApp: 'En esta app',
     findTaxi: 'Mostrarle al taxista', taxiTitle: 'Por favor, lléveme a:', taxiHint: 'Mostrale esta pantalla al chofer.', findEmpty: 'Primero escribí lo que buscás.',
     qPharmacy: '💊 Farmacia', qExchange: '💱 Casa de cambio', qWU: '🏦 Western Union', qAtm: '🏧 Cajero', qMarket: '🛒 Supermercado', qHospital: '🏥 Guardia', qSubte: '🚇 Estación de subte', qIce: '🍦 Heladería', qParrilla: '🥩 Parrilla', qPolice: '👮 Policía turística',
-    billTitle: '🧾 Chequeo de la cuenta', billSub: 'Revisá la cuenta antes de pagar. La ley porteña dice qué tiene que incluir el cubierto.',
+    billTitle: '🧾 Chequeo de la cuenta', billSub: 'Revisá la cuenta antes de pagar: total, cubierto y propina sugerida.',
     billFood: 'Comida y bebida (ARS)', billCover: 'Cubierto por persona (ARS)', billPeople: 'Personas', billKids: 'Menores de 12 años',
     billTotal: 'Total de la cuenta', billTip: 'Propina sugerida, 10% en efectivo', billGrand: 'Pagás en total',
     billRule1: 'El cubierto tiene que estar anunciado, con su precio, en la entrada y en la carta.',
@@ -708,9 +700,9 @@ const I18N_X = {
   de: {
     navFind: '🔎 Suchen', navBill: '🧾 Rechnung', navAirport: '✈️ Flughafen', navSos: '🆘 SOS',
     nightTitle: '🌙 BA After Dark: essen, trinken, tanzen',
-    fxHint: 'Blue = was Wechselstuben für deine Bar-Dollar zahlen. MEP = ungefähr der Kurs, den ausländische Visa- und Mastercard-Karten bekommen (je nach Bank). BCRA = offizieller Kurs. Die Preise in der App nutzen den gewählten Kurs.',
-    fxMep: 'MEP (≈ ausländische Karten)', fxAuto: 'Aktualisiert sich alle 10 Minuten, solange die App offen ist.',
-    payCardSub: 'zum MEP-Kurs, wie bei den meisten ausländischen Karten',
+    fxHint: 'Blue = was Wechselstuben für deine Bar-Dollar zahlen. BCRA = offizieller Bankkurs. Die Preise in der App nutzen den gewählten Kurs.',
+    fxAuto: 'Aktualisiert sich alle 10 Minuten, solange die App offen ist.',
+    payCardSub: 'zum Kurs, den die meisten ausländischen Karten bekommen',
     payTip3: 'Immer in Pesos zahlen. Bietet das Kartenterminal deine Heimatwährung an, lehne ab: diese Umrechnung ist schlechter.',
     payTip4: 'Geldautomaten verlangen hohe Gebühren und geben wenig pro Abhebung. Nur als Reserve nutzen.',
     payTip5: 'Western Union und Wechselstuben haben am Wochenende und an Feiertagen zu, und Filialen haben manchmal kein Bargeld. Tausch lieber Anfang der Woche.',
@@ -726,7 +718,7 @@ const I18N_X = {
     findPh: 'z. B. Apotheke, Florida 100, Don Julio', findBtn: 'In Google Maps suchen', findQuick: 'Schnellsuche', findInApp: 'In dieser App',
     findTaxi: 'Dem Taxifahrer zeigen', taxiTitle: 'Bitte bringen Sie mich zu:', taxiHint: 'Zeig diesen Bildschirm dem Fahrer.', findEmpty: 'Gib zuerst ein, was du suchst.',
     qPharmacy: '💊 Apotheke', qExchange: '💱 Wechselstube', qWU: '🏦 Western Union', qAtm: '🏧 Geldautomat', qMarket: '🛒 Supermarkt', qHospital: '🏥 Notaufnahme', qSubte: '🚇 U-Bahn-Station', qIce: '🍦 Eisdiele', qParrilla: '🥩 Parrilla', qPolice: '👮 Touristenpolizei',
-    billTitle: '🧾 Restaurantrechnung prüfen', billSub: 'Prüf die Rechnung vor dem Zahlen. Das Gesetz von Buenos Aires legt fest, was das Gedeck enthalten muss.',
+    billTitle: '🧾 Restaurantrechnung prüfen', billSub: 'Prüf die Rechnung vor dem Zahlen: Summe, Cubierto (Gedeck) und empfohlenes Trinkgeld.',
     billFood: 'Essen und Getränke (ARS)', billCover: 'Cubierto pro Person (ARS)', billPeople: 'Personen', billKids: 'Kinder unter 12',
     billTotal: 'Rechnungssumme', billTip: 'Empfohlenes Trinkgeld, 10% bar', billGrand: 'Du zahlst insgesamt',
     billRule1: 'Das Cubierto (Gedeck) muss mit Preis am Eingang und auf der Karte angegeben sein.',
@@ -1067,7 +1059,7 @@ const state = {
   ref: null
 };
 if (!I18N[state.lang]) state.lang = 'en';
-if (!['blue', 'mep', 'oficial'].includes(state.rate)) state.rate = 'blue';
+if (!['blue', 'oficial'].includes(state.rate)) state.rate = 'blue';
 
 const t = k => String((I18N[state.lang] && I18N[state.lang][k]) || I18N.en[k] || k)
   .replace(/\{price\}/g, PASS_PRICE_USD).replace(/\{days\}/g, PASS_DAYS);
@@ -1082,6 +1074,7 @@ const fmtUSD = n => 'US$' + fmtNum(n, n < 100 ? 2 : 0);
 // ARS per USD. Blue uses "compra" (what an exchange pays for your dollars); BCRA uses official "venta".
 function arsPerUsd(which = state.rate) {
   const fx = state.fx || FX_FALLBACK;
+  // Tarjeta extranjera: se calcula con el dólar 'bolsa' de DolarApi (no se muestra en la app).
   if (which === 'mep') { const m = fx.mep || FX_FALLBACK.mep; return (m.compra + m.venta) / 2; }
   return which === 'blue' ? fx.blue.compra : fx.oficial.venta;
 }
@@ -1146,8 +1139,6 @@ function renderFx() {
   $('#fxBlueVal').textContent = fmtARS(fx.blue.compra);
   $('#fxBlueSub').textContent = `${t('fxBuy')} ${fmtARS(fx.blue.compra)} · ${t('fxSell')} ${fmtARS(fx.blue.venta)}`;
   $('#fxOfVal').textContent = fmtARS(fx.oficial.venta);
-  const mp = fx.mep || FX_FALLBACK.mep;
-  $('#fxMepVal').textContent = `${fmtARS(mp.compra)} / ${fmtARS(mp.venta)}`;
   $('#fxOfSub').textContent = `${t('fxBuy')} ${fmtARS(fx.oficial.compra)} · ${t('fxSell')} ${fmtARS(fx.oficial.venta)}`;
   const rate = arsPerUsd();
   $('#fxEur').textContent = fmtARS(rate / fx.usdToEur);
@@ -1156,7 +1147,7 @@ function renderFx() {
   $('#fxStatus').textContent = state.fxSource === 'live' ? `● ${t('fxLive')} ${when}` : state.fxSource === 'cached' ? `○ ${t('fxCached')} ${when}` : `○ ${t('fxDefault')}`;
   $$('.rate-btn').forEach(b => {
     const on = b.dataset.rate === state.rate;
-    b.className = 'rate-btn px-3 py-1 rounded-full font-semibold ' + (on ? (state.rate === 'blue' ? 'bg-emerald-500 text-slate-950' : state.rate === 'mep' ? 'bg-amber-400 text-slate-950' : 'bg-sky-500 text-slate-950') : 'text-slate-400');
+    b.className = 'rate-btn px-3 py-1 rounded-full font-semibold ' + (on ? (state.rate === 'blue' ? 'bg-emerald-500 text-slate-950' : 'bg-sky-500 text-slate-950') : 'text-slate-400');
   });
 }
 
