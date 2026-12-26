@@ -120,11 +120,12 @@
       <button type="submit" class="shrink-0 rounded-lg bg-emerald-500 text-slate-950 font-bold px-3 text-sm">🔎</button>
     </form>
     <div class="flex gap-2 mt-2">
-      <a id="findGo" href="https://www.google.com/maps" target="_blank" rel="noopener" class="flex-1 text-center rounded-xl bg-emerald-500 text-slate-950 font-bold py-2 text-sm" data-i18n="findBtn"></a>
+      <button type="button" id="findGo" class="flex-1 text-center rounded-xl bg-emerald-500 text-slate-950 font-bold py-2 text-sm" data-i18n="findBtn"></button>
       <button type="button" id="findTaxi" class="flex-1 rounded-xl border border-slate-600 py-2 text-sm" data-i18n="findTaxi"></button>
     </div>
     <p id="findMsg" class="hidden mt-2 text-xs text-amber-300"></p>
     <div id="findResults" class="mt-3"></div>
+    <div id="findPlaces" class="mt-3"></div>
     <p class="text-xs text-slate-400 mt-3 mb-2" data-i18n="findQuick"></p>
     <div id="findQuick" class="flex flex-wrap gap-2"></div>
   </section>
@@ -782,6 +783,7 @@ Object.keys(I18N_X).forEach(l => Object.assign(I18N[l], I18N_X[l]));
 // Textos del pase pago (26/12/2026). Pisan los anteriores.
 const I18N_P = {
   en: {
+    findBtn: 'Search', findSub: 'Type anything: an address, a pharmacy, a restaurant. You get a list of places, and Google Maps if you want more.', osmLocating: 'Looking for places near you… (allow location to see the closest ones)', osmSearching: 'Searching places…', osmNearYou: 'Near you', osmNearCenter: 'Near the Obelisco (allow location to see what is near you)', osmInCity: 'In Buenos Aires', osmAllMaps: 'See all on Google Maps', osmNone: 'No places found with that name. Try other words or open Google Maps.', osmError: 'Could not load the list right now. You can still search on Google Maps.', osmCityByDist: 'In Buenos Aires, closest to you first', osmWide: 'Outside the City, in Greater Buenos Aires', osmTaxi: 'Taxi', osmNote: 'Places from OpenStreetMap, the open map. Ratings and photos are on Google Maps.',
     paidCheckTitle: 'Checking your payment', paidOkBtn: 'OK', paidChecking: 'Checking your payment with Polar…',
     paidNotFound: 'We could not find a completed payment for this link. If you were charged, tap "I already have a pass" or write to us.',
     perk2: 'BA After Dark venues with entry prices and directions', perk3: 'No banners for your whole trip',
@@ -807,6 +809,7 @@ const I18N_P = {
     ]
   },
   pt: {
+    findBtn: 'Buscar', findSub: 'Digite o que quiser: um endereço, uma farmácia, um restaurante. Aparece uma lista de lugares, e o Google Maps se quiser mais.', osmLocating: 'Procurando lugares perto de você… (permita a localização para ver os mais próximos)', osmSearching: 'Buscando lugares…', osmNearYou: 'Perto de você', osmNearCenter: 'Perto do Obelisco (permita a localização para ver o que está perto de você)', osmInCity: 'Em Buenos Aires', osmAllMaps: 'Ver tudo no Google Maps', osmNone: 'Nenhum lugar com esse nome. Tente outras palavras ou abra o Google Maps.', osmError: 'Não foi possível carregar a lista agora. Você ainda pode buscar no Google Maps.', osmCityByDist: 'Em Buenos Aires, os mais perto de você primeiro', osmWide: 'Fora da Cidade, na Grande Buenos Aires', osmTaxi: 'Táxi', osmNote: 'Lugares do OpenStreetMap, o mapa aberto. Avaliações e fotos estão no Google Maps.',
     paidCheckTitle: 'Verificando seu pagamento', paidOkBtn: 'OK', paidChecking: 'Verificando seu pagamento com a Polar…',
     paidNotFound: 'Não encontramos um pagamento concluído para este link. Se você foi cobrado, toque em "Já tenho um passe" ou fale com a gente.',
     perk2: 'Lugares do BA After Dark com preço de entrada e rotas', perk3: 'Sem banners durante toda a viagem',
@@ -832,6 +835,7 @@ const I18N_P = {
     ]
   },
   es: {
+    findBtn: 'Buscar', findSub: 'Escribí lo que quieras: una dirección, una farmacia, un restaurante. Te aparece una lista de lugares, y Google Maps si querés más.', osmLocating: 'Buscando lugares cerca tuyo… (permití la ubicación para ver los más cercanos)', osmSearching: 'Buscando lugares…', osmNearYou: 'Cerca tuyo', osmNearCenter: 'Cerca del Obelisco (permití la ubicación para ver lo que tenés cerca)', osmInCity: 'En Buenos Aires', osmAllMaps: 'Ver todo en Google Maps', osmNone: 'No encontramos lugares con ese nombre. Probá con otras palabras o abrí Google Maps.', osmError: 'No se pudo cargar la lista ahora. Igual podés buscar en Google Maps.', osmCityByDist: 'En Buenos Aires, primero los más cerca tuyo', osmWide: 'Fuera de la Ciudad, en el Gran Buenos Aires', osmTaxi: 'Taxi', osmNote: 'Lugares de OpenStreetMap, el mapa abierto. Las reseñas y fotos están en Google Maps.',
     paidCheckTitle: 'Verificando tu pago', paidOkBtn: 'Entendido', paidChecking: 'Verificando tu pago con Polar…',
     paidNotFound: 'No encontramos un pago completo para este enlace. Si te cobraron, tocá "Ya tengo pase" o escribinos.',
     perk2: 'Lugares de BA After Dark con precio de entrada y rutas', perk3: 'Sin banners durante todo el viaje',
@@ -857,6 +861,7 @@ const I18N_P = {
     ]
   },
   de: {
+    findBtn: 'Suchen', findSub: 'Gib ein, was du suchst: eine Adresse, eine Apotheke, ein Restaurant. Du bekommst eine Liste von Orten und Google Maps, wenn du mehr willst.', osmLocating: 'Suche Orte in deiner Nähe… (Standort erlauben, um die nächsten zu sehen)', osmSearching: 'Suche Orte…', osmNearYou: 'In deiner Nähe', osmNearCenter: 'Nahe dem Obelisco (Standort erlauben, um zu sehen, was in deiner Nähe ist)', osmInCity: 'In Buenos Aires', osmAllMaps: 'Alles auf Google Maps ansehen', osmNone: 'Keine Orte mit diesem Namen gefunden. Versuch andere Wörter oder öffne Google Maps.', osmError: 'Die Liste lässt sich gerade nicht laden. Du kannst trotzdem auf Google Maps suchen.', osmCityByDist: 'In Buenos Aires, die nächsten zuerst', osmWide: 'Außerhalb der Stadt, im Großraum Buenos Aires', osmTaxi: 'Taxi', osmNote: 'Orte von OpenStreetMap, der offenen Karte. Bewertungen und Fotos findest du auf Google Maps.',
     paidCheckTitle: 'Zahlung wird geprüft', paidOkBtn: 'OK', paidChecking: 'Deine Zahlung wird bei Polar geprüft…',
     paidNotFound: 'Für diesen Link haben wir keine abgeschlossene Zahlung gefunden. Wenn dir etwas abgebucht wurde, tippe auf „Ich habe schon einen Pass“ oder schreib uns.',
     perk2: 'BA After Dark Locations mit Eintrittspreisen und Routen', perk3: 'Keine Banner während der ganzen Reise',
@@ -1393,7 +1398,7 @@ function renderNight() {
     const q = encodeURIComponent(`${v.maps || v.name}, Buenos Aires, Argentina`);
     const dest = q;
     const r = v.rating;
-    const ratingHtml = r ? `<div class="mt-2 flex items-center gap-2 text-xs"><span class="relative inline-block leading-none text-sm" aria-label="${r.stars} / 5"><span class="text-slate-700">★★★★★</span><span class="absolute inset-0 overflow-hidden text-amber-400" style="width:${(r.stars / 5 * 100).toFixed(0)}%">★★★★★</span></span><span class="font-semibold text-amber-300">${r.stars.toLocaleString(LOCALE[state.lang] || 'en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</span><span class="text-slate-400">${Number(r.count).toLocaleString(LOCALE[state.lang] || 'en-US')} ${esc(t('reviewsWord'))} · ${esc(t('ratingSrc'))} · ${esc(t('checkedOn'))} ${esc(fmtMonth(r.month))}</span></div>` : `<p class="mt-2 text-xs text-slate-400">${esc(t('noRating'))}</p>`;
+    const ratingHtml = starsHtml(r);
     const tag = t(FILTERS.find(x => x.id === v.type).key);
     return `<li class="rounded-xl bg-slate-950 border border-slate-800 p-3">
       <div class="flex justify-between gap-2">
@@ -1621,38 +1626,157 @@ const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u03
 const FIND_ALIASES = { pharmacy: 'farmacia', farmacia: 'farmacia', apotheke: 'farmacia', 'exchange': 'casa de cambio', cambio: 'casa de cambio', 'câmbio': 'casa de cambio', wechselstube: 'casa de cambio', atm: 'cajero automático', 'caixa eletronico': 'cajero automático', geldautomat: 'cajero automático', hospital: 'hospital guardia', krankenhaus: 'hospital guardia', supermarket: 'supermercado', supermarkt: 'supermercado', 'ice cream': 'heladería', sorvete: 'heladería', eis: 'heladería', steak: 'parrilla', steakhouse: 'parrilla', churrascaria: 'parrilla', police: 'Comisaría del Turista', policia: 'Comisaría del Turista', polizei: 'Comisaría del Turista' };
 function findQuery(raw) { const k = norm(raw.trim()); return FIND_ALIASES[k] || raw.trim(); }
 function renderFindQuick() {
-  $('#findQuick').innerHTML = QUICK.map(q => `<a target="_blank" rel="noopener" data-quick="${esc(q.q)}" class="px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-700 text-slate-200 bg-slate-950">${esc(t(q.key))}</a>`).join('');
-  $$('a[data-quick]').forEach(a => { a.href = mapsSearch(a.dataset.quick); });
+  $('#findQuick').innerHTML = QUICK.map((q, i) => `<button type="button" data-quick="${i}" class="px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-700 text-slate-200 bg-slate-950">${esc(t(q.key))}</button>`).join('');
 }
+function starsHtml(r) {
+  return r ? `<div class="mt-2 flex items-center gap-2 text-xs"><span class="relative inline-block leading-none text-sm" aria-label="${r.stars} / 5"><span class="text-slate-700">★★★★★</span><span class="absolute inset-0 overflow-hidden text-amber-400" style="width:${(r.stars / 5 * 100).toFixed(0)}%">★★★★★</span></span><span class="font-semibold text-amber-300">${r.stars.toLocaleString(LOCALE[state.lang] || 'en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</span><span class="text-slate-400">${Number(r.count).toLocaleString(LOCALE[state.lang] || 'en-US')} ${esc(t('reviewsWord'))} · ${esc(t('ratingSrc'))} · ${esc(t('checkedOn'))} ${esc(fmtMonth(r.month))}</span></div>` : `<p class="mt-2 text-xs text-slate-400">${esc(t('noRating'))}</p>`;
+}
+const mapsDir = dest => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}`;
+// Lo que la app ya conoce: lugares con estrellas fechadas, consejos y secciones. Aparece mientras se escribe (no gasta usos).
 function renderFindResults() {
   const raw = ($('#findInput').value || '').trim();
   const box = $('#findResults');
   if (raw.length < 2) { box.innerHTML = ''; return; }
-  const q = norm(raw);
-  const hits = [];
-  VENUES.forEach(v => { if (norm(v.name + ' ' + v.hood + ' ' + L(v.desc)).includes(q)) hits.push({ label: `📍 ${v.name} · ${v.hood}`, href: mapsSearch(v.maps || v.name), ext: true }); });
-  SMARTS.forEach((s, i) => { if (norm(L(s.title) + ' ' + L(s.body)).includes(q)) hits.push({ label: `${s.icon} ${L(s.title)}`, smart: i }); });
+  const q = norm(raw), qa = norm(findQuery(raw));
+  const match = txt => { const n = norm(txt); return n.includes(q) || n.includes(qa); };
+  const venues = VENUES.filter(v => match(v.name + ' ' + v.hood + ' ' + v.type + ' ' + L(v.desc) + ' ' + t(FILTERS.find(x => x.id === v.type).key)));
+  const others = [];
+  SMARTS.forEach((s, i) => { if (match(L(s.title) + ' ' + L(s.body))) others.push({ label: `${s.icon} ${L(s.title)}`, smart: i }); });
   [['fx', 'fxTitle'], ['radar', 'radarTitle'], ['bill', 'billTitle'], ['pay', 'payTitle'], ['airport', 'airTitle'], ['sos', 'sosTitle'], ['phrases', 'phrasesTitle']].forEach(([id, k]) => {
-    if (norm(t(k)).includes(q)) hits.push({ label: t(k), href: '#' + id });
+    if (match(t(k))) others.push({ label: t(k), href: '#' + id });
   });
-  if (!hits.length) { box.innerHTML = ''; return; }
-  box.innerHTML = `<p class="text-xs text-slate-400 mb-2">${esc(t('findInApp'))}</p><ul class="space-y-1">` + hits.slice(0, 6).map(h =>
-    h.smart !== undefined
-      ? `<li><button type="button" data-smart="${h.smart}" class="w-full text-left rounded-lg bg-slate-950 border border-slate-800 px-3 py-2 text-sm">${esc(h.label)}</button></li>`
-      : `<li><a href="${esc(h.href)}" ${h.ext ? 'target="_blank" rel="noopener"' : ''} class="block rounded-lg bg-slate-950 border border-slate-800 px-3 py-2 text-sm">${esc(h.label)}</a></li>`
-  ).join('') + '</ul>';
+  if (!venues.length && !others.length) { box.innerHTML = ''; return; }
+  const locked = PREMIUM_MODULES.includes('afterdark') && !hasPass();
+  const vHtml = venues.slice(0, 4).map(v => {
+    const tag = t(FILTERS.find(x => x.id === v.type).key);
+    const dest = `${v.maps || v.name}, Buenos Aires, Argentina`;
+    return `<li class="rounded-xl bg-slate-950 border border-slate-800 p-3">
+      <p class="font-semibold">${esc(v.name)}</p><p class="text-xs text-slate-400">${esc(tag)} · ${esc(v.hood)} · 🕘 ${esc(hoursText(v.hours))}</p>
+      ${starsHtml(v.rating)}
+      ${locked ? '' : `<p class="text-xs text-slate-300 mt-1">${esc(L(v.desc).split('. ')[0])}.</p>`}
+      <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+        <a target="_blank" rel="noopener" href="${esc(mapsSearch(v.maps || v.name))}" class="text-sm text-amber-300 font-semibold">⭐ ${esc(t('reviewsBtn'))} →</a>
+        <a target="_blank" rel="noopener" href="${esc(mapsDir(dest))}" class="text-sm text-sky-300 font-semibold">📍 ${esc(t('directions'))} →</a>
+      </div></li>`;
+  }).join('');
+  const oHtml = others.slice(0, 4).map(h => h.smart !== undefined
+    ? `<li><button type="button" data-smart="${h.smart}" class="w-full text-left rounded-lg bg-slate-950 border border-slate-800 px-3 py-2 text-sm">${esc(h.label)}</button></li>`
+    : `<li><a href="${esc(h.href)}" class="block rounded-lg bg-slate-950 border border-slate-800 px-3 py-2 text-sm">${esc(h.label)}</a></li>`).join('');
+  box.innerHTML = `<p class="text-xs text-slate-400 mb-2">${esc(t('findInApp'))}</p><ul class="space-y-2">${vHtml}${oHtml}</ul>`;
 }
 function findMsg(txt) { const m = $('#findMsg'); m.textContent = txt; m.classList.toggle('hidden', !txt); }
-// Los botones de búsqueda son enlaces comunes (funcionan en cualquier celular); acá solo se controla el uso gratis.
-function syncFindLink() { const q = findQuery($('#findInput').value || ''); $('#findGo').href = q ? mapsSearch(q) : 'https://www.google.com/maps'; }
-function allowSearch(e, q) {
-  if (!q) { e.preventDefault(); findMsg(t('findEmpty')); return false; }
-  findMsg('');
-  if (!spendUse()) { e.preventDefault(); return false; }
-  return true;
+function syncFindLink() {}
+
+/* Lugares de OpenStreetMap (gratis, sin clave). Política de Nominatim: como mucho 1 pedido por segundo,
+   sin autocompletar (solo al tocar Buscar), mostrar la atribución y guardar resultados repetidos. */
+const NOMINATIM = 'https://nominatim.openstreetmap.org/search';
+const BA_BOX = [-58.531, -34.526, -58.335, -34.705]; // Ciudad de Buenos Aires: oeste, norte, este, sur
+const BA_CENTER = { lat: -34.6037, lon: -58.3816 }; // Obelisco
+const AMBA_BOX = [-59.2, -34.2, -57.9, -35.1]; // Gran Buenos Aires: Ezeiza, Tigre, La Plata
+// Búsquedas rápidas y palabras comunes → etiqueta de OpenStreetMap.
+const OSM_TAGS = {
+  farmacia: '[amenity=pharmacy]', 'casa de cambio': '[amenity=bureau_de_change]', 'cajero automático': '[amenity=atm]',
+  supermercado: '[shop=supermarket]', 'hospital guardia': '[amenity=hospital]', 'estación de subte': '[railway=station]',
+  heladería: '[amenity=ice_cream]'
+};
+const OSM_TYPE_KEY = { pharmacy: 'qPharmacy', bureau_de_change: 'qExchange', atm: 'qAtm', supermarket: 'qMarket', hospital: 'qHospital', ice_cream: 'qIce', police: 'qPolice', subway: 'qSubte', station: 'qSubte' };
+let lastOsmAt = 0;
+const kmBetween = (a, b) => { const R = 6371, r = x => x * Math.PI / 180; const dLat = r(b.lat - a.lat), dLon = r(b.lon - a.lon); const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLon / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+const fmtDist = km => km < 1 ? `${Math.round(km * 1000 / 10) * 10} m` : `${km.toLocaleString(LOCALE[state.lang] || 'en-US', { maximumFractionDigits: 1 })} km`;
+function getLocation() {
+  return new Promise(res => {
+    if (state.loc && Date.now() - state.loc.at < 10 * 60000) return res(state.loc);
+    if (!navigator.geolocation) return res(null);
+    let done = false;
+    const finish = v => { if (!done) { done = true; res(v); } };
+    setTimeout(() => finish(null), 8000);
+    try {
+      navigator.geolocation.getCurrentPosition(p => { state.loc = { lat: p.coords.latitude, lon: p.coords.longitude, at: Date.now() }; finish(state.loc); }, () => finish(null), { enableHighAccuracy: false, timeout: 7000, maximumAge: 300000 });
+    } catch { finish(null); }
+  });
 }
-function openTaxiCard() {
-  const raw = ($('#findInput').value || '').trim();
+const inBA = p => p && p.lon > BA_BOX[0] - 0.05 && p.lon < BA_BOX[2] + 0.05 && p.lat < BA_BOX[1] + 0.05 && p.lat > BA_BOX[3] - 0.05;
+async function osmSearch(q, near, wideBox) {
+  const box = wideBox || (near ? [near.lon - 0.018, near.lat + 0.015, near.lon + 0.018, near.lat - 0.015] : BA_BOX); // ~3 km x 3 km cerca tuyo
+  const u = new URL(NOMINATIM);
+  Object.entries({ q, format: 'jsonv2', limit: '10', addressdetails: '1', extratags: '1', bounded: '1', viewbox: box.map(n => n.toFixed(4)).join(','), 'accept-language': state.lang }).forEach(([k, v]) => u.searchParams.set(k, v));
+  const key = 'osm:' + u.search;
+  try { const c = JSON.parse(sessionStorage.getItem(key) || 'null'); if (c && Date.now() - c.at < 30 * 60000) return c.data; } catch {}
+  const wait = 1100 - (Date.now() - lastOsmAt);
+  if (wait > 0) await new Promise(r => setTimeout(r, wait));
+  lastOsmAt = Date.now();
+  const res = await fetch(u.toString(), { headers: { Accept: 'application/json' } });
+  if (!res.ok) throw new Error('osm ' + res.status);
+  const data = await res.json();
+  try { sessionStorage.setItem(key, JSON.stringify({ at: Date.now(), data })); } catch {}
+  return data;
+}
+function osmItem(r, from) {
+  const a = r.address || {}, x = r.extratags || {};
+  const typeLbl = OSM_TYPE_KEY[r.type] ? t(OSM_TYPE_KEY[r.type]).replace(/^\S+\s/, '') : '';
+  const name = r.name || x.brand || x.operator || typeLbl || (r.display_name || '').split(',')[0];
+  const street = [a.road, a.house_number].filter(Boolean).join(' ');
+  const hood = a.neighbourhood || a.quarter || a.suburb || '';
+  const p = { lat: +r.lat, lon: +r.lon };
+  return { name, street, hood, typeLbl, hours: x.opening_hours || '', km: from ? kmBetween(from, p) : null, p };
+}
+async function runPlaceSearch(qInput, quick) {
+  const box = $('#findPlaces');
+  const tag = OSM_TAGS[qInput];
+  const wantsNear = !!tag || !/\d/.test(qInput); // una dirección con número se busca en toda la ciudad
+  box.innerHTML = `<p class="text-xs text-slate-400">${esc(t(wantsNear ? 'osmLocating' : 'osmSearching'))}</p>`;
+  const loc = wantsNear ? await getLocation() : null;
+  const near = inBA(loc) ? loc : null;
+  box.innerHTML = `<p class="text-xs text-slate-400">${esc(t('osmSearching'))}</p>`;
+  let rows = [], failed = false, scope = near ? 'near' : (tag ? 'center' : 'city');
+  try {
+    const q = tag || qInput;
+    rows = await osmSearch(q, near || (tag ? BA_CENTER : null));
+    // Pocos resultados cerca: se busca en toda la Ciudad (así un nombre propio de otro barrio también aparece).
+    if (rows.length < 3 && (near || tag)) {
+      const more = await osmSearch(q, null);
+      const seen = new Set(rows.map(r => r.place_id));
+      const extra = more.filter(r => !seen.has(r.place_id));
+      if (extra.length) { rows = rows.concat(extra); scope = near ? 'nearCity' : 'center'; }
+    }
+    // Nada en la Ciudad: se busca en el Gran Buenos Aires (Ezeiza, Tigre, La Plata).
+    if (!rows.length && !tag) { rows = await osmSearch(q, null, AMBA_BOX); scope = near ? 'nearWide' : 'wide'; }
+  } catch { failed = true; }
+  const from = near || null;
+  let items = rows.map(r => osmItem(r, from || (tag ? BA_CENTER : null)));
+  if (from || tag) items.sort((a, b) => (a.km ?? 99) - (b.km ?? 99));
+  items = items.slice(0, 8);
+  const label = quick ? t(QUICK.find(x => x.q === qInput)?.key || 'findBtn') : qInput;
+  const head = t({ near: 'osmNearYou', nearCity: 'osmCityByDist', center: 'osmNearCenter', city: 'osmInCity', nearWide: 'osmWide', wide: 'osmWide' }[scope]);
+  const all = `<a target="_blank" rel="noopener" href="${esc(mapsSearch(qInput))}" class="mt-3 block text-center rounded-xl border border-emerald-600 text-emerald-300 font-semibold py-2 text-sm">🗺️ ${esc(t('osmAllMaps'))} →</a>`;
+  if (failed) { box.innerHTML = `<p class="text-sm text-amber-300">${esc(t('osmError'))}</p>${all}`; return; }
+  if (!items.length) { box.innerHTML = `<p class="text-sm text-slate-300">${esc(t('osmNone'))}</p>${all}`; return; }
+  box.innerHTML = `<p class="text-xs text-slate-400 mb-2">${esc(head)} · ${esc(label)}</p><ul class="space-y-2">` + items.map((it, i) => {
+    const dest = `${it.p.lat},${it.p.lon}`;
+    const reviewQ = [it.name, it.street, it.hood].filter(Boolean).join(', ');
+    return `<li class="rounded-xl bg-slate-950 border border-slate-800 p-3">
+      <div class="flex justify-between gap-2"><p class="font-semibold min-w-0">${esc(it.name)}</p>${it.km != null ? `<span class="shrink-0 text-xs text-sky-300">${esc(fmtDist(it.km))}</span>` : ''}</div>
+      <p class="text-xs text-slate-400">${esc([it.street, it.hood].filter(Boolean).join(' · ') || it.typeLbl)}</p>
+      ${it.hours ? `<p class="text-xs text-slate-400">🕘 ${esc(it.hours.replace(/00:00-24:00/g, '24 h'))}</p>` : ''}
+      <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+        <a target="_blank" rel="noopener" href="${esc(mapsSearch(reviewQ))}" class="text-sm text-amber-300 font-semibold">⭐ ${esc(t('reviewsBtn'))} →</a>
+        <a target="_blank" rel="noopener" href="${esc(mapsDir(dest))}" class="text-sm text-sky-300 font-semibold">📍 ${esc(t('directions'))} →</a>
+        <button type="button" data-taxi="${i}" class="text-sm text-slate-300 font-semibold">🚕 ${esc(t('osmTaxi'))}</button>
+      </div></li>`;
+  }).join('') + `</ul>${all}<p class="mt-2 text-[11px] text-slate-500">${esc(t('osmNote'))} <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright" class="underline">© OpenStreetMap</a></p>`;
+  state.osmItems = items;
+}
+// Buscar: gasta un uso, muestra lo que tiene la app y la lista de lugares, y deja Google Maps como opción.
+function doSearch(raw, quick) {
+  const q = quick ? raw : findQuery(raw || '');
+  if (!q) { findMsg(t('findEmpty')); return; }
+  findMsg('');
+  if (!spendUse()) return;
+  renderFindResults();
+  runPlaceSearch(q, quick);
+}
+function openTaxiCard(text) {
+  const raw = (typeof text === 'string' ? text : ($('#findInput').value || '')).trim();
   if (!raw) { findMsg(t('findEmpty')); return; }
   findMsg('');
   $('#taxiText').textContent = raw;
@@ -1727,8 +1851,10 @@ document.addEventListener('click', e => {
   const fb = e.target.closest('[data-filter]');
   if (fb) { state.filter = fb.dataset.filter; renderNight(); return; }
   const qb = e.target.closest('[data-quick]');
-  if (qb) { allowSearch(e, qb.dataset.quick); return; }
-  if (e.target.closest('#findGo')) { syncFindLink(); allowSearch(e, findQuery($('#findInput').value || '')); return; }
+  if (qb) { const it = QUICK[+qb.dataset.quick]; if (it) { $('#findInput').value = ''; $('#findResults').innerHTML = ''; doSearch(it.q, true); } return; }
+  if (e.target.closest('#findGo')) { doSearch($('#findInput').value || '', false); return; }
+  const tx = e.target.closest('[data-taxi]');
+  if (tx && state.osmItems) { const it = state.osmItems[+tx.dataset.taxi]; if (it) openTaxiCard([it.name, it.street, it.hood].filter(Boolean).join(', ')); return; }
   const sm = e.target.closest('[data-smart]');
   if (sm) { const d = $$('#smartsList details')[+sm.dataset.smart]; if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'center' }); } return; }
   const sp = e.target.closest('[data-speak]');
@@ -1772,9 +1898,9 @@ $('#restoreForm').addEventListener('submit', async e => {
 $('#radarPrice').addEventListener('input', renderRadar);
 $('#payAmount').addEventListener('input', renderPay);
 ['#billFood', '#billCover', '#billPeople', '#billKids'].forEach(sel => $(sel).addEventListener('input', renderBill));
-$('#findInput').addEventListener('input', () => { findMsg(''); syncFindLink(); renderFindResults(); });
+$('#findInput').addEventListener('input', () => { findMsg(''); renderFindResults(); });
 // Enter en el buscador = tocar el botón verde.
-$('#findForm').addEventListener('submit', e => { e.preventDefault(); syncFindLink(); $('#findGo').click(); });
+$('#findForm').addEventListener('submit', e => { e.preventDefault(); doSearch($('#findInput').value || '', false); });
 $('#findTaxi').addEventListener('click', openTaxiCard);
 if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => {};
 $('#year').textContent = new Date().getFullYear();
