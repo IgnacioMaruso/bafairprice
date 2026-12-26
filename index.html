@@ -338,14 +338,14 @@
 <!-- After payment -->
 <div id="paidModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center p-3" role="dialog" aria-modal="true">
   <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-emerald-700 p-5 text-center">
-    <h3 class="text-lg font-bold text-emerald-300" data-i18n="paidTitle"></h3>
+    <h3 id="paidTitle" class="text-lg font-bold text-emerald-300"></h3>
     <p id="paidMsg" class="mt-3 text-sm text-slate-200"></p>
     <div id="paidCodeBox" class="hidden mt-4 rounded-xl bg-slate-950 border border-slate-700 p-3">
       <p class="text-xs text-slate-400" data-i18n="passCodeLbl"></p>
       <p id="paidCode" class="text-2xl font-mono font-bold tracking-widest text-sky-300 select-all"></p>
       <p class="text-[11px] text-slate-500 mt-1" data-i18n="paidCodeHint"></p>
     </div>
-    <button type="button" data-close class="mt-4 w-full rounded-xl bg-emerald-500 text-slate-950 font-bold py-3" data-i18n="paidClose"></button>
+    <button type="button" id="paidBtn" data-close class="mt-4 w-full rounded-xl bg-emerald-500 text-slate-950 font-bold py-3"></button>
   </div>
 </div>
 
@@ -782,6 +782,7 @@ Object.keys(I18N_X).forEach(l => Object.assign(I18N[l], I18N_X[l]));
 // Textos del pase pago (26/12/2026). Pisan los anteriores.
 const I18N_P = {
   en: {
+    paidCheckTitle: 'Checking your payment', paidOkBtn: 'OK', paidChecking: 'Checking your payment with Polar…',
     paidNotFound: 'We could not find a completed payment for this link. If you were charged, tap "I already have a pass" or write to us.',
     perk2: 'BA After Dark venues with entry prices and directions', perk3: 'No banners for your whole trip',
     checkoutFine: 'Secure payment by Polar. After paying you come back here and the pass turns on by itself. It does not renew.',
@@ -806,6 +807,7 @@ const I18N_P = {
     ]
   },
   pt: {
+    paidCheckTitle: 'Verificando seu pagamento', paidOkBtn: 'OK', paidChecking: 'Verificando seu pagamento com a Polar…',
     paidNotFound: 'Não encontramos um pagamento concluído para este link. Se você foi cobrado, toque em "Já tenho um passe" ou fale com a gente.',
     perk2: 'Lugares do BA After Dark com preço de entrada e rotas', perk3: 'Sem banners durante toda a viagem',
     checkoutFine: 'Pagamento seguro via Polar. Depois de pagar você volta aqui e o passe é ativado sozinho. Não renova.',
@@ -830,6 +832,7 @@ const I18N_P = {
     ]
   },
   es: {
+    paidCheckTitle: 'Verificando tu pago', paidOkBtn: 'Entendido', paidChecking: 'Verificando tu pago con Polar…',
     paidNotFound: 'No encontramos un pago completo para este enlace. Si te cobraron, tocá "Ya tengo un pase" o escribinos.',
     perk2: 'Lugares de BA After Dark con precio de entrada y rutas', perk3: 'Sin banners durante todo el viaje',
     checkoutFine: 'Pago seguro con Polar. Después de pagar volvés acá y el pase se activa solo. No se renueva.',
@@ -854,6 +857,7 @@ const I18N_P = {
     ]
   },
   de: {
+    paidCheckTitle: 'Zahlung wird geprüft', paidOkBtn: 'OK', paidChecking: 'Deine Zahlung wird bei Polar geprüft…',
     paidNotFound: 'Für diesen Link haben wir keine abgeschlossene Zahlung gefunden. Wenn dir etwas abgebucht wurde, tippe auf „Ich habe schon einen Pass“ oder schreib uns.',
     perk2: 'BA After Dark Locations mit Eintrittspreisen und Routen', perk3: 'Keine Banner während der ganzen Reise',
     checkoutFine: 'Sichere Zahlung über Polar. Nach der Zahlung kommst du hierher zurück und der Pass ist sofort aktiv. Keine Verlängerung.',
@@ -1498,6 +1502,13 @@ function savePass(r) {
 }
 const fmtPassDate = iso => new Date(iso).toLocaleDateString(LOCALE[state.lang], { dateStyle: 'medium' });
 // Después de pagar, Polar vuelve a la app con ?checkout_id=... y el pase se activa solo.
+// Título y botón del aviso según cómo va el pago: solo dice "Gracias" cuando el pase está activo.
+function paidState(kind) {
+  const ok = kind === 'ok';
+  $('#paidTitle').textContent = ok ? t('paidTitle') : t('paidCheckTitle');
+  $('#paidTitle').className = 'text-lg font-bold ' + (ok ? 'text-emerald-300' : 'text-sky-300');
+  $('#paidBtn').textContent = ok ? t('paidClose') : t('paidOkBtn');
+}
 async function activateFromCheckout() {
   const params = new URLSearchParams(location.search);
   const fromUrl = params.get('checkout_id');
@@ -1512,13 +1523,14 @@ async function activateFromCheckout() {
   store.set(LS_PENDING, id);
   const msg = $('#paidMsg');
   $('#paidCodeBox').classList.add('hidden');
-  if (fromUrl) { closeModals(); msg.textContent = t('paidChecking'); openModal('#paidModal'); }
+  if (fromUrl) { closeModals(); paidState('wait'); msg.textContent = t('paidChecking'); openModal('#paidModal'); }
   for (let i = 0; i < 12; i++) {
     let r = null;
     try { r = await rpcCheckPass({ checkout_id: id }); } catch { r = null; }
     if (r && r.active) {
       store.set(LS_PENDING, null);
       savePass(r);
+      paidState('ok');
       msg.textContent = t('paidOk').replace('{date}', fmtPassDate(r.expires_at));
       $('#paidCode').textContent = r.code || '';
       $('#paidCodeBox').classList.toggle('hidden', !r.code);
