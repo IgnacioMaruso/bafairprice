@@ -11,4 +11,4 @@ Muestra la cotización del dólar en vivo (Blue y oficial), busca lugares en Goo
 - `_headers`: encabezados para el hosting.
 - `supabase/`: funciones y migración del pase pago con Polar (activación automática al volver del pago).
 
-Por ahora la app es gratuita (`FREE_MODE = true`). Con `FREE_MODE = false` se activan 15 usos gratis por dispositivo (`FREE_USES`) y el pase de 7 días a 10 USD (`PASS_DAYS`, `PASS_PRICE_USD`).
+La app cobra el pase (`FREE_MODE = false`): cada dispositivo tiene 15 usos gratis por dispositivo (`FREE_USES`) y el pase de 7 días a 10 USD (`PASS_DAYS`, `PASS_PRICE_USD`).
