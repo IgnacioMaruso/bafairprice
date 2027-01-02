@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="BA FairPrice">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="claude:search" content="A dark, mobile-first travel helper for visitors to Buenos Aires. It shows live Dollar Blue and official exchange rates, finds places on Google Maps, checks whether a quoted price or a restaurant bill is fair, compares paying by card or cash, explains airport transfers with dated prices, lists emergency numbers, holidays, nightlife, parrillas and tango, street-scam tips and Spanish survival phrases in four languages.">
+<meta name="claude:search" content="A dark, mobile-first travel helper for visitors to Buenos Aires. It shows live Dollar Blue and official exchange rates, finds places on Google Maps, checks in one tool whether a quoted price or a restaurant bill is fair and whether card or cash is cheaper, explains airport transfers with dated prices, how to rent an Ecobici city bike, has a big SOS button to call emergency numbers and tourist help, holidays, nightlife, parrillas and tango, and street-scam tips in four languages.">
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
   html,body{background:#020617}
@@ -21,6 +21,7 @@
   details>summary{list-style:none;cursor:pointer}
   details>summary::-webkit-details-marker{display:none}
   details[open] .chev{transform:rotate(180deg)}
+  .view-off{display:none!important}
   .chev{transition:transform .2s}
   .locked{filter:blur(5px);pointer-events:none;user-select:none}
   .no-scrollbar::-webkit-scrollbar{display:none}
@@ -55,13 +56,11 @@
     <a href="#fx" class="shrink-0 px-3 py-1 rounded-full bg-slate-900 border border-slate-800" data-i18n="navFx"></a>
     <a href="#find" class="shrink-0 px-3 py-1 rounded-full bg-slate-900 border border-slate-800" data-i18n="navFind"></a>
     <a href="#radar" class="shrink-0 px-3 py-1 rounded-full bg-slate-900 border border-slate-800" data-i18n="navRadar"></a>
-    <a href="#bill" class="shrink-0 px-3 py-1 rounded-full bg-slate-900 border border-slate-800" data-i18n="navBill"></a>
-    <a href="#pay" class="shrink-0 px-3 py-1 rounded-full bg-slate-900 border border-slate-800" data-i18n="navPay"></a>
     <a href="#airport" class="shrink-0 px-3 py-1 rounded-full bg-slate-900 border border-slate-800" data-i18n="navAirport"></a>
+    <a href="#bike" class="shrink-0 px-3 py-1 rounded-full bg-slate-900 border border-slate-800" data-i18n="navBike"></a>
     <a href="#night" class="shrink-0 px-3 py-1 rounded-full bg-slate-900 border border-slate-800" data-i18n="navNight"></a>
     <a href="#smarts" class="shrink-0 px-3 py-1 rounded-full bg-slate-900 border border-slate-800" data-i18n="navSmarts"></a>
     <a href="#sos" class="shrink-0 px-3 py-1 rounded-full bg-rose-950 border border-rose-800 text-rose-200" data-i18n="navSos"></a>
-    <a href="#phrases" class="shrink-0 px-3 py-1 rounded-full bg-slate-900 border border-slate-800" data-i18n="navPhrases"></a>
   </nav>
 </header>
 
@@ -130,10 +129,10 @@
     <div id="findQuick" class="flex flex-wrap gap-2"></div>
   </section>
 
-  <!-- 3. Rip-Off Radar -->
+  <!-- 3. Price & bill check (radar + cuenta + tarjeta o efectivo, todo en uno) -->
   <section id="radar" class="rounded-2xl bg-slate-900 border border-slate-800 p-4 scroll-mt-28">
-    <h2 class="font-semibold text-emerald-300" data-i18n="radarTitle"></h2>
-    <p class="text-xs text-slate-400 mb-3" data-i18n="radarSub"></p>
+    <h2 class="font-semibold text-emerald-300" data-i18n="checkTitle"></h2>
+    <p class="text-xs text-slate-400 mb-3" data-i18n="checkSub"></p>
     <div class="grid grid-cols-2 gap-3">
       <label class="text-xs text-slate-400"><span data-i18n="radarCat"></span>
         <select id="radarCat" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-2 text-sm text-slate-100"></select>
@@ -142,50 +141,29 @@
         <select id="radarHood" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-2 text-sm text-slate-100"></select>
       </label>
     </div>
-    <label class="block text-xs text-slate-400 mt-3"><span data-i18n="radarPrice"></span>
+    <label class="block text-xs text-slate-400 mt-3"><span data-i18n="checkAmount"></span>
       <input id="radarPrice" type="number" inputmode="numeric" min="0" step="100" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-lg text-slate-100" placeholder="ARS">
     </label>
+    <details id="billBox" class="mt-3 rounded-xl border border-slate-800 bg-slate-950">
+      <summary class="flex items-center gap-2 px-3 py-2.5 text-sm font-semibold text-sky-300"><span class="flex-1" data-i18n="billToggle"></span><span class="chev text-slate-500">▾</span></summary>
+      <div class="px-3 pb-3">
+        <div class="grid grid-cols-3 gap-2">
+          <label class="text-xs text-slate-400"><span data-i18n="billCover"></span>
+            <input id="billCover" type="number" inputmode="numeric" min="0" step="100" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-2 text-slate-100" placeholder="0">
+          </label>
+          <label class="text-xs text-slate-400"><span data-i18n="billPeople"></span>
+            <input id="billPeople" type="number" inputmode="numeric" min="1" step="1" value="2" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-2 text-slate-100">
+          </label>
+          <label class="text-xs text-slate-400"><span data-i18n="billKids"></span>
+            <input id="billKids" type="number" inputmode="numeric" min="0" step="1" value="0" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-2 text-slate-100">
+          </label>
+        </div>
+        <div id="billResult" class="mt-3 text-sm space-y-1"></div>
+      </div>
+    </details>
     <div id="radarResult" class="mt-3 rounded-xl border border-slate-800 bg-slate-950 p-3 text-sm"></div>
-    <p id="refNoteRadar" class="text-[11px] text-slate-500 mt-2"></p>
-    <div class="mt-3 rounded-xl border border-sky-900 bg-sky-950/40 p-3">
-      <p class="text-xs font-semibold text-sky-300 mb-1" data-i18n="calmTitle"></p>
-      <p id="calmText" class="text-sm text-slate-300"></p>
-    </div>
-  </section>
-
-
-  <!-- Bill check -->
-  <section id="bill" class="rounded-2xl bg-slate-900 border border-slate-800 p-4 scroll-mt-28">
-    <h2 class="font-semibold text-sky-300" data-i18n="billTitle"></h2>
-    <p class="text-xs text-slate-400 mb-3" data-i18n="billSub"></p>
-    <label class="block text-xs text-slate-400"><span data-i18n="billFood"></span>
-      <input id="billFood" type="number" inputmode="numeric" min="0" step="1000" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-lg text-slate-100" placeholder="ARS">
-    </label>
-    <div class="grid grid-cols-3 gap-2 mt-3">
-      <label class="text-xs text-slate-400"><span data-i18n="billCover"></span>
-        <input id="billCover" type="number" inputmode="numeric" min="0" step="100" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-2 text-slate-100" placeholder="0">
-      </label>
-      <label class="text-xs text-slate-400"><span data-i18n="billPeople"></span>
-        <input id="billPeople" type="number" inputmode="numeric" min="1" step="1" value="2" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-2 text-slate-100">
-      </label>
-      <label class="text-xs text-slate-400"><span data-i18n="billKids"></span>
-        <input id="billKids" type="number" inputmode="numeric" min="0" step="1" value="0" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-2 text-slate-100">
-      </label>
-    </div>
-    <div id="billResult" class="mt-3 rounded-xl border border-slate-800 bg-slate-950 p-3 text-sm space-y-1"></div>
-    <ul class="mt-3 space-y-2 text-sm text-slate-300">
-      <li>☎️ <span data-i18n="billRule4"></span> <a href="tel:147" class="text-sky-300 font-semibold underline" data-i18n="billCall"></a></li>
-    </ul>
-  </section>
-
-  <!-- 4. Payment simulator -->
-  <section id="pay" class="rounded-2xl bg-slate-900 border border-slate-800 p-4 scroll-mt-28">
-    <h2 class="font-semibold text-sky-300" data-i18n="payTitle"></h2>
-    <p class="text-xs text-slate-400 mb-3" data-i18n="paySub"></p>
-    <label class="block text-xs text-slate-400"><span data-i18n="payAmount"></span>
-      <input id="payAmount" type="number" inputmode="numeric" min="0" step="1000" value="50000" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-lg text-slate-100">
-    </label>
-    <div class="grid grid-cols-2 gap-3 mt-3">
+    <p class="text-sm font-semibold text-slate-200 mt-4 mb-2" data-i18n="payHowTitle"></p>
+    <div class="grid grid-cols-2 gap-3">
       <div class="rounded-xl bg-slate-950 border border-slate-800 p-3">
         <p class="text-xs text-slate-400">💳 <span data-i18n="payCard"></span></p>
         <p class="text-xl font-bold text-sky-400" id="payCardUsd">—</p>
@@ -197,15 +175,24 @@
         <p class="text-[11px] text-slate-500" id="payCashSub"></p>
       </div>
     </div>
-    <p id="paySaving" class="mt-3 text-sm text-emerald-300"></p>
-    <ul class="mt-3 space-y-2 text-sm text-slate-300">
-      <li>✅ <span data-i18n="payTip1"></span></li>
-      <li>🚇 <span data-i18n="payTip2"></span></li>
-      <li>💱 <span data-i18n="payTip3"></span></li>
-      <li>🏧 <span data-i18n="payTip4"></span></li>
-      <li>🏦 <span data-i18n="payTip5"></span></li>
-      <li class="text-amber-300">⚠️ <span data-i18n="payWarn"></span></li>
-    </ul>
+    <p id="paySaving" class="mt-2 text-sm text-emerald-300"></p>
+    <div class="mt-3 rounded-xl border border-sky-900 bg-sky-950/40 p-3">
+      <p class="text-xs font-semibold text-sky-300 mb-1" data-i18n="calmTitle"></p>
+      <p id="calmText" class="text-sm text-slate-300"></p>
+    </div>
+    <details class="mt-3 rounded-xl border border-slate-800 bg-slate-950">
+      <summary class="flex items-center gap-2 px-3 py-2.5 text-sm font-semibold text-slate-200"><span class="flex-1" data-i18n="payTipsTitle"></span><span class="chev text-slate-500">▾</span></summary>
+      <ul class="px-3 pb-3 space-y-2 text-sm text-slate-300">
+        <li>✅ <span data-i18n="payTip1"></span></li>
+        <li>🚇 <span data-i18n="payTip2"></span></li>
+        <li>💱 <span data-i18n="payTip3"></span></li>
+        <li>🏧 <span data-i18n="payTip4"></span></li>
+        <li>🏦 <span data-i18n="payTip5"></span></li>
+        <li class="text-amber-300">⚠️ <span data-i18n="payWarn"></span></li>
+      </ul>
+    </details>
+    <p class="mt-3 text-sm text-slate-300">☎️ <span data-i18n="billRule4"></span> <a href="tel:147" class="text-sky-300 font-semibold underline" data-i18n="billCall"></a></p>
+    <p id="refNoteRadar" class="text-[11px] text-slate-500 mt-2"></p>
   </section>
 
 
@@ -218,13 +205,46 @@
     <p id="airChecked" class="text-[11px] text-slate-500 mt-3"></p>
   </section>
 
-  <!-- 5. BA After Dark -->
-  <section id="night" class="rounded-2xl bg-slate-900 border border-slate-800 p-4 scroll-mt-28">
+  <!-- Ecobici: tarjeta corta en el inicio y pantalla aparte (#bike) -->
+  <section id="bikeCard" class="rounded-2xl bg-slate-900 border border-slate-800 p-4 scroll-mt-28">
+    <h2 class="font-semibold text-emerald-300" data-i18n="bikeTitle"></h2>
+    <p class="text-sm text-slate-400 mt-1" data-i18n="bikeCardTxt"></p>
+    <a href="#bike" class="block mt-3 text-center rounded-xl bg-emerald-500 text-slate-950 font-bold py-2 text-sm" data-i18n="bikeOpen"></a>
+  </section>
+
+  <section id="bike" class="view rounded-2xl bg-slate-900 border border-slate-800 p-4 scroll-mt-28">
+    <button type="button" data-back class="mb-3 inline-flex items-center gap-1 rounded-full border border-slate-600 px-4 py-2 text-sm font-semibold text-slate-200">←&nbsp;<span data-i18n="back"></span></button>
+    <h2 class="font-semibold text-emerald-300" data-i18n="bikeTitle"></h2>
+    <p class="text-xs text-slate-400 mb-3" data-i18n="bikeSub"></p>
+    <div id="bikePasses" class="space-y-2"></div>
+    <p class="text-sm font-semibold text-slate-200 mt-4 mb-2" data-i18n="bikeHowTitle"></p>
+    <ol id="bikeSteps" class="space-y-2"></ol>
+    <div class="grid grid-cols-2 gap-2 mt-3">
+      <a target="_blank" rel="noopener" href="https://apps.apple.com/us/app/ba-ecobici-por-tembici/id1452339584" class="text-center rounded-xl border border-slate-600 py-2 text-sm" data-i18n="bikeIos"></a>
+      <a target="_blank" rel="noopener" href="https://play.google.com/store/apps/details?id=com.tembici.ecobici" class="text-center rounded-xl border border-slate-600 py-2 text-sm" data-i18n="bikeAndroid"></a>
+    </div>
+    <a id="bikeMap" target="_blank" rel="noopener" class="block mt-2 text-center rounded-xl bg-emerald-500 text-slate-950 font-bold py-2 text-sm" data-i18n="bikeMapBtn"></a>
+    <ul id="bikeTips" class="mt-3 space-y-2 text-sm text-slate-300"></ul>
+    <p class="text-[11px] text-slate-500 mt-3"><span id="bikeChecked"></span> <a target="_blank" rel="noopener" href="https://baecobici.com.ar/en/frequently-asked-questions" class="underline" data-i18n="bikeFaq"></a></p>
+    <button type="button" data-back class="mt-4 inline-flex items-center gap-1 rounded-full border border-slate-600 px-4 py-2 text-sm font-semibold text-slate-200">←&nbsp;<span data-i18n="back"></span></button>
+  </section>
+
+  <!-- 5. BA After Dark: tarjeta corta en el inicio y pantalla aparte (#night), primero elige qué y dónde -->
+  <section id="nightCard" class="rounded-2xl bg-slate-900 border border-slate-800 p-4 scroll-mt-28">
     <h2 class="font-semibold text-emerald-300" data-i18n="nightTitle"></h2>
-    <p class="text-xs text-slate-400 mb-3" data-i18n="nightSub"></p>
-    <ol id="timeline" class="space-y-2 mb-4"></ol>
-    <div id="nightFilters" class="flex gap-2 overflow-x-auto no-scrollbar pb-1 mb-3"></div>
-    <div class="relative">
+    <p class="text-sm text-slate-400 mt-1" data-i18n="nightCardTxt"></p>
+    <a href="#night" class="block mt-3 text-center rounded-xl bg-emerald-500 text-slate-950 font-bold py-2 text-sm" data-i18n="nightOpen"></a>
+  </section>
+
+  <section id="night" class="view rounded-2xl bg-slate-900 border border-slate-800 p-4 scroll-mt-28">
+    <button type="button" data-back class="mb-3 inline-flex items-center gap-1 rounded-full border border-slate-600 px-4 py-2 text-sm font-semibold text-slate-200">←&nbsp;<span data-i18n="back"></span></button>
+    <h2 class="font-semibold text-emerald-300" data-i18n="nightTitle"></h2>
+    <p class="text-sm font-semibold text-slate-200 mt-3 mb-2">1. <span data-i18n="nightWhat"></span></p>
+    <div id="nightFilters" class="flex flex-wrap gap-2"></div>
+    <p class="text-sm font-semibold text-slate-200 mt-4 mb-2">2. <span data-i18n="nightWhere"></span></p>
+    <div id="nightZones" class="flex flex-wrap gap-2"></div>
+    <p id="nightHint" class="mt-4 text-sm text-slate-400"></p>
+    <div class="relative mt-3">
       <ul id="venueList" class="space-y-2"></ul>
       <div id="venueLock" class="hidden absolute inset-0 flex items-center justify-center">
         <div class="rounded-2xl bg-slate-950/95 border border-emerald-700 p-4 text-center max-w-xs shadow-xl">
@@ -234,13 +254,24 @@
         </div>
       </div>
     </div>
+    <p class="text-sm font-semibold text-slate-200 mt-5 mb-2" data-i18n="nightWhen"></p>
+    <ol id="timeline" class="space-y-2"></ol>
     <p class="text-[11px] text-slate-500 mt-3" data-i18n="nightNote"></p>
+    <button type="button" data-back class="mt-4 inline-flex items-center gap-1 rounded-full border border-slate-600 px-4 py-2 text-sm font-semibold text-slate-200">←&nbsp;<span data-i18n="back"></span></button>
   </section>
 
-  <!-- 6. Street Smarts -->
-  <section id="smarts" class="rounded-2xl bg-slate-900 border border-slate-800 p-4 scroll-mt-28">
+  <!-- 6. Street Smarts: tarjeta corta en el inicio y pantalla aparte (#smarts) -->
+  <section id="smartsCard" class="rounded-2xl bg-slate-900 border border-slate-800 p-4 scroll-mt-28">
+    <h2 class="font-semibold text-emerald-300" data-i18n="smartsTitle"></h2>
+    <p class="text-sm text-slate-400 mt-1" data-i18n="smartsCardTxt"></p>
+    <a href="#smarts" class="block mt-3 text-center rounded-xl bg-emerald-500 text-slate-950 font-bold py-2 text-sm" data-i18n="smartsOpen"></a>
+  </section>
+
+  <section id="smarts" class="view rounded-2xl bg-slate-900 border border-slate-800 p-4 scroll-mt-28">
+    <button type="button" data-back class="mb-3 inline-flex items-center gap-1 rounded-full border border-slate-600 px-4 py-2 text-sm font-semibold text-slate-200">←&nbsp;<span data-i18n="back"></span></button>
     <h2 class="font-semibold text-sky-300 mb-3" data-i18n="smartsTitle"></h2>
     <div id="smartsList" class="space-y-2"></div>
+    <button type="button" data-back class="mt-4 inline-flex items-center gap-1 rounded-full border border-slate-600 px-4 py-2 text-sm font-semibold text-slate-200">←&nbsp;<span data-i18n="back"></span></button>
   </section>
 
 
@@ -248,20 +279,16 @@
   <section id="sos" class="rounded-2xl bg-slate-900 border border-rose-900 p-4 scroll-mt-28">
     <h2 class="font-semibold text-rose-300" data-i18n="sosTitle"></h2>
     <p class="text-xs text-slate-400 mb-3" data-i18n="sosSub"></p>
-    <div id="sosGrid" class="grid grid-cols-2 gap-2"></div>
-    <ul id="sosMore" class="mt-3 space-y-2"></ul>
-    <div class="flex gap-2 mt-3">
-      <a target="_blank" rel="noopener" class="flex-1 text-center rounded-xl border border-slate-600 py-2 text-sm" data-quick="farmacia" data-i18n="qPharmacy"></a>
-      <a target="_blank" rel="noopener" class="flex-1 text-center rounded-xl border border-slate-600 py-2 text-sm" data-quick="hospital guardia" data-i18n="qHospital"></a>
+    <button type="button" id="sosOpen" aria-expanded="false" aria-controls="sosPanel" class="w-full rounded-2xl bg-rose-600 active:bg-rose-700 text-white font-extrabold text-xl py-5 shadow-lg shadow-rose-950">🆘 <span data-i18n="sosBig"></span></button>
+    <div id="sosPanel" class="hidden mt-3 rounded-2xl border border-rose-700 bg-rose-950/40 p-3">
+      <p class="text-sm font-semibold text-rose-200 mb-2" data-i18n="sosPick"></p>
+      <div id="sosGrid" class="grid grid-cols-2 gap-2"></div>
+      <p class="mt-3 text-xs text-slate-300"><span data-i18n="sosSay"></span> <span class="font-semibold text-slate-100" data-i18n="sosSayEs"></span></p>
+      <a id="sosEr" target="_blank" rel="noopener" class="block mt-3 text-center rounded-xl border border-slate-600 py-2 text-sm" data-i18n="sosEr"></a>
     </div>
-    <p class="text-[11px] text-slate-500 mt-2" data-i18n="sosSrc"></p>
-  </section>
-
-  <!-- 7. Phrases -->
-  <section id="phrases" class="rounded-2xl bg-slate-900 border border-slate-800 p-4 scroll-mt-28">
-    <h2 class="font-semibold text-emerald-300" data-i18n="phrasesTitle"></h2>
-    <p class="text-xs text-slate-400 mb-3" data-i18n="phrasesSub"></p>
-    <ul id="phraseList" class="space-y-2"></ul>
+    <p class="text-sm font-semibold text-slate-200 mt-4 mb-2" data-i18n="sosHelpTitle"></p>
+    <ul id="sosMore" class="space-y-2"></ul>
+    <p class="text-[11px] text-slate-500 mt-3" data-i18n="sosSrc"></p>
   </section>
 
   <!-- 8. Pass offer -->
@@ -889,6 +916,384 @@ const I18N_P = {
 };
 Object.keys(I18N_P).forEach(l => Object.assign(I18N[l], I18N_P[l]));
 
+// Ecobici. Precios leídos el 1/1/2027 en baecobici.com.ar/en/frequently-asked-questions (pases de turista) y Resolución 269/2026 de la Secretaría de Transporte, vigente desde el 14/12/2026 (minuto extra $150, según iprofesional.com 22/12/2026).
+const I18N_B = {
+ "en": {
+  "navBike": "🚲 Ecobici",
+  "bikeTitle": "🚲 Ecobici: the city bikes",
+  "bikeSub": "Public bikes at about 400 stations, open 24 hours, every day of the year. The free rides are only for residents with an Argentine ID, so visitors buy a tourist pass in the app.",
+  "bikeSingle": "Single ride",
+  "bikeSingleTxt": "One ride of up to 45 minutes. You can buy more than one a day.",
+  "bikeDay": "Day pass",
+  "bikeDayTxt": "Unlimited rides for 24 hours, each one up to 90 minutes.",
+  "bikeExtra": "Each extra minute",
+  "bikeExtraTxt": "Charged if you keep the bike longer than your pass allows.",
+  "bikeHowTitle": "How to rent one",
+  "bikeStep1": "Download the free app \"BA Ecobici por Tembici\" (buttons below).",
+  "bikeStep2": "Sign up in the app with your passport, a credit card from abroad, the address where you are staying in Buenos Aires and a phone that gets SMS and email. A small charge checks your card and is refunded automatically.",
+  "bikeStep3": "In the app, buy a Single ride or a Day pass. Tourist passes do not renew by themselves.",
+  "bikeStep4": "At a station, scan the QR code on the handlebar, or type the code from the app on the keypad next to the dock. The code lasts 1 minute.",
+  "bikeStep5": "When the green light comes on, hold the handlebar with one hand, lift the seat with the other and pull the bike out.",
+  "bikeStep6": "Return it at any station: push it into a free dock and wait for the beep and the green light. If the station is full, the app shows the nearest free dock and gives you 5 extra minutes.",
+  "bikeIos": "📱 App Store",
+  "bikeAndroid": "▶ Google Play",
+  "bikeMapBtn": "📍 Stations near me on Google Maps",
+  "bikeTip1": "Ride only inside the City of Buenos Aires. Taking the bike outside the City can bring a penalty.",
+  "bikeTip2": "The bike and the account are yours alone: lending them can bring a penalty. Each person needs their own account.",
+  "bikeTip3": "If the bike is stolen or you have an accident, file a police report within 48 hours and email it to denunciasbsas@tembici.com.",
+  "bikeTip4": "Help from Ecobici on WhatsApp: +54 11 5899-0300.",
+  "bikeChecked": "Prices read on the official Ecobici site on {date}, set by the City on 14 Dec 2026. They are charged in pesos to your card, so confirm in the app before you ride.",
+  "bikeFaq": "Official Ecobici FAQ"
+ },
+ "pt": {
+  "navBike": "🚲 Ecobici",
+  "bikeTitle": "🚲 Ecobici: as bikes da cidade",
+  "bikeSub": "Bicicletas públicas em cerca de 400 estações, 24 horas, todos os dias do ano. As viagens grátis são só para residentes com documento argentino, então o turista compra um passe de turista no app.",
+  "bikeSingle": "Viagem única",
+  "bikeSingleTxt": "Uma viagem de até 45 minutos. Dá para comprar mais de uma por dia.",
+  "bikeDay": "Passe diário",
+  "bikeDayTxt": "Viagens ilimitadas durante 24 horas, cada uma de até 90 minutos.",
+  "bikeExtra": "Cada minuto extra",
+  "bikeExtraTxt": "Cobrado se você ficar com a bike mais tempo do que o passe permite.",
+  "bikeHowTitle": "Como alugar",
+  "bikeStep1": "Baixe o app grátis \"BA Ecobici por Tembici\" (botões abaixo).",
+  "bikeStep2": "Cadastre-se no app com seu passaporte, um cartão de crédito do exterior, o endereço onde você está hospedado em Buenos Aires e um celular que receba SMS e e-mail. Uma pequena cobrança verifica o cartão e é devolvida automaticamente.",
+  "bikeStep3": "No app, compre uma Viagem única ou um Passe diário. Os passes de turista não renovam sozinhos.",
+  "bikeStep4": "Na estação, escaneie o QR code do guidão ou digite o código do app no teclado ao lado da trava. O código vale 1 minuto.",
+  "bikeStep5": "Quando acender a luz verde, segure o guidão com uma mão, levante o banco com a outra e puxe a bike.",
+  "bikeStep6": "Devolva em qualquer estação: encaixe numa trava livre e espere o bipe e a luz verde. Se a estação estiver cheia, o app mostra a trava livre mais perto e dá 5 minutos a mais.",
+  "bikeIos": "📱 App Store",
+  "bikeAndroid": "▶ Google Play",
+  "bikeMapBtn": "📍 Estações perto de mim no Google Maps",
+  "bikeTip1": "Pedale só dentro da Cidade de Buenos Aires. Levar a bike para fora da Cidade pode gerar multa.",
+  "bikeTip2": "A bike e a conta são só suas: emprestar pode gerar multa. Cada pessoa precisa da própria conta.",
+  "bikeTip3": "Se roubarem a bike ou você sofrer um acidente, faça o boletim de ocorrência em até 48 horas e envie para denunciasbsas@tembici.com.",
+  "bikeTip4": "Ajuda da Ecobici no WhatsApp: +54 11 5899-0300.",
+  "bikeChecked": "Preços lidos no site oficial da Ecobici em {date}, fixados pela Cidade em 14/12/2026. São cobrados em pesos no seu cartão, confirme no app antes de pedalar.",
+  "bikeFaq": "Perguntas frequentes oficiais"
+ },
+ "es": {
+  "navBike": "🚲 Ecobici",
+  "bikeTitle": "🚲 Ecobici: las bicis de la Ciudad",
+  "bikeSub": "Bicis públicas en unas 400 estaciones, las 24 horas, todos los días del año. Los viajes gratis son solo para residentes con DNI argentino, así que el turista compra un pase de turista en la app.",
+  "bikeSingle": "Pase único",
+  "bikeSingleTxt": "Un viaje de hasta 45 minutos. Podés comprar más de uno por día.",
+  "bikeDay": "Pase diario",
+  "bikeDayTxt": "Viajes ilimitados durante 24 horas, de hasta 90 minutos cada uno.",
+  "bikeExtra": "Cada minuto extra",
+  "bikeExtraTxt": "Se cobra si te quedás con la bici más tiempo del que permite tu pase.",
+  "bikeHowTitle": "Cómo alquilarla",
+  "bikeStep1": "Bajá la app gratis \"BA Ecobici por Tembici\" (botones abajo).",
+  "bikeStep2": "Registrate en la app con tu pasaporte, una tarjeta de crédito del exterior, la dirección donde te alojás en Buenos Aires y un celular que reciba SMS y mails. Te hacen un cobro chico para verificar la tarjeta y te lo devuelven solo.",
+  "bikeStep3": "En la app, comprá un Pase único o un Pase diario. Los pases de turista no se renuevan solos.",
+  "bikeStep4": "En la estación, escaneá el QR del manubrio o escribí el código de la app en el teclado al lado del anclaje. El código dura 1 minuto.",
+  "bikeStep5": "Cuando se prende la luz verde, agarrá el manubrio con una mano, levantá el asiento con la otra y sacá la bici.",
+  "bikeStep6": "Devolvela en cualquier estación: metela en un anclaje libre y esperá el pitido y la luz verde. Si la estación está llena, la app te muestra el anclaje libre más cercano y te da 5 minutos más.",
+  "bikeIos": "📱 App Store",
+  "bikeAndroid": "▶ Google Play",
+  "bikeMapBtn": "📍 Estaciones cerca mío en Google Maps",
+  "bikeTip1": "Usala solo dentro de la Ciudad de Buenos Aires. Sacar la bici de la Ciudad puede tener una penalidad.",
+  "bikeTip2": "La bici y la cuenta son solo tuyas: prestarlas puede tener una penalidad. Cada persona necesita su propia cuenta.",
+  "bikeTip3": "Si te roban la bici o tenés un accidente, hacé la denuncia policial dentro de las 48 horas y mandala a denunciasbsas@tembici.com.",
+  "bikeTip4": "Ayuda de Ecobici por WhatsApp: +54 11 5899-0300.",
+  "bikeChecked": "Precios leídos en el sitio oficial de Ecobici el {date}, fijados por la Ciudad el 14/12/2026. Se cobran en pesos a tu tarjeta: confirmá en la app antes de salir.",
+  "bikeFaq": "Preguntas frecuentes oficiales"
+ },
+ "de": {
+  "navBike": "🚲 Ecobici",
+  "bikeTitle": "🚲 Ecobici: die Leihräder der Stadt",
+  "bikeSub": "Öffentliche Leihräder an rund 400 Stationen, rund um die Uhr, an jedem Tag im Jahr. Die Gratisfahrten gibt es nur für Einwohner mit argentinischem Ausweis, Besucher kaufen in der App einen Touristenpass.",
+  "bikeSingle": "Einzelfahrt",
+  "bikeSingleTxt": "Eine Fahrt bis 45 Minuten. Du kannst mehrere pro Tag kaufen.",
+  "bikeDay": "Tagespass",
+  "bikeDayTxt": "Unbegrenzt viele Fahrten für 24 Stunden, jede bis 90 Minuten.",
+  "bikeExtra": "Jede Extraminute",
+  "bikeExtraTxt": "Wird berechnet, wenn du das Rad länger behältst, als dein Pass erlaubt.",
+  "bikeHowTitle": "So leihst du ein Rad",
+  "bikeStep1": "Lade die kostenlose App „BA Ecobici por Tembici“ herunter (Buttons unten).",
+  "bikeStep2": "Registriere dich in der App mit deinem Reisepass, einer ausländischen Kreditkarte, deiner Unterkunftsadresse in Buenos Aires und einem Handy, das SMS und E-Mails empfängt. Eine kleine Prüfbuchung auf der Karte wird automatisch erstattet.",
+  "bikeStep3": "Kauf in der App eine Einzelfahrt oder einen Tagespass. Touristenpässe verlängern sich nicht automatisch.",
+  "bikeStep4": "An der Station den QR-Code am Lenker scannen oder den Code aus der App in die Tastatur neben dem Dock eingeben. Der Code gilt 1 Minute.",
+  "bikeStep5": "Wenn das grüne Licht angeht, mit einer Hand den Lenker halten, mit der anderen den Sattel anheben und das Rad herausziehen.",
+  "bikeStep6": "Rückgabe an jeder Station: in ein freies Dock schieben und auf den Piepton und das grüne Licht warten. Ist die Station voll, zeigt die App das nächste freie Dock und gibt dir 5 Minuten extra.",
+  "bikeIos": "📱 App Store",
+  "bikeAndroid": "▶ Google Play",
+  "bikeMapBtn": "📍 Stationen in meiner Nähe auf Google Maps",
+  "bikeTip1": "Fahr nur innerhalb der Stadt Buenos Aires. Wer das Rad aus der Stadt mitnimmt, riskiert eine Strafe.",
+  "bikeTip2": "Rad und Konto gehören nur dir: Verleihen kann bestraft werden. Jede Person braucht ein eigenes Konto.",
+  "bikeTip3": "Bei Diebstahl oder Unfall innerhalb von 48 Stunden Anzeige bei der Polizei erstatten und per E-Mail an denunciasbsas@tembici.com schicken.",
+  "bikeTip4": "Hilfe von Ecobici per WhatsApp: +54 11 5899-0300.",
+  "bikeChecked": "Preise am {date} auf der offiziellen Ecobici-Website gelesen, von der Stadt am 14.12.2026 festgelegt. Sie werden in Pesos von deiner Karte abgebucht, bitte vor der Fahrt in der App bestätigen.",
+  "bikeFaq": "Offizielle Ecobici-FAQ"
+ }
+};
+Object.keys(I18N_B).forEach(l => Object.assign(I18N[l], I18N_B[l]));
+
+// Herramienta unificada de precio y cuenta, y SOS interactivo (2/1/2027).
+const I18N_C = {
+ "en": {
+  "navRadar": "🧮 Price check",
+  "checkTitle": "🧮 Price & bill check",
+  "checkSub": "One amount, three answers: is it fair for the neighborhood, what the restaurant bill comes to, and whether card or cash is cheaper.",
+  "checkAmount": "Price or bill you were given (ARS)",
+  "billToggle": "🍽️ Restaurant bill? Add cubierto, people and tip",
+  "billEnter": "Type the bill amount above.",
+  "perPerson": "Per person",
+  "payHowTitle": "Card or cash?",
+  "payTipsTitle": "💡 Tips for paying",
+  "billTitle": "🧾 Restaurant bill check",
+  "payTitle": "💳 Card or cash",
+  "sosTitle": "🆘 Emergencies & help",
+  "sosSub": "Tap the red button to call for help. All numbers are free and work from any phone.",
+  "sosBig": "I need help now",
+  "sosPick": "Who do you need? Tap to call:",
+  "sos911": "Police and all emergencies",
+  "sos107": "Ambulance (SAME, free, 24 h)",
+  "sos100": "Fire brigade",
+  "sos103": "Civil defense (collapses, floods)",
+  "sosSay": "Say:",
+  "sosSayEs": "\"Necesito ayuda. Estoy en…\" and the street and number.",
+  "sosEr": "🏥 Nearest emergency room on Google Maps",
+  "sosHelpTitle": "Help for tourists",
+  "sosCall": "Call",
+  "sosChat": "WhatsApp",
+  "sosTourPolice": "Tourist Police Station",
+  "sosTourPoliceTxt": "Av. Corrientes 436. Officers speak English, Portuguese and other languages.",
+  "sosOmb": "Tourist Ombudsman",
+  "sosOmbTxt": "For complaints as a tourist (overcharging, scams, bad service). Av. Belgrano 673.",
+  "sosLine": "Tourist assistance line",
+  "sosLineTxt": "Free City of Buenos Aires line for visitors.",
+  "sosBoti": "Boti, the City tourism chat",
+  "sosBotiTxt": "Chat with a person: Mon–Fri 10:00–17:00, weekends and holidays 10:00–19:00.",
+  "sosSrc": "Numbers checked on 2 Jan 2027 on the City of Buenos Aires tourism website and the Spanish Consulate in Buenos Aires."
+ },
+ "pt": {
+  "navRadar": "🧮 Checar preço",
+  "checkTitle": "🧮 Preço e conta",
+  "checkSub": "Um valor, três respostas: se é justo para o bairro, quanto fica a conta do restaurante e se cartão ou dinheiro sai mais barato.",
+  "checkAmount": "Preço ou conta que te passaram (ARS)",
+  "billToggle": "🍽️ Conta de restaurante? Some cubierto, pessoas e gorjeta",
+  "billEnter": "Digite o valor da conta acima.",
+  "perPerson": "Por pessoa",
+  "payHowTitle": "Cartão ou dinheiro?",
+  "payTipsTitle": "💡 Dicas para pagar",
+  "billTitle": "🧾 Conferir a conta",
+  "payTitle": "💳 Cartão ou dinheiro",
+  "sosTitle": "🆘 Emergências e ajuda",
+  "sosSub": "Toque no botão vermelho para pedir ajuda. Todos os números são grátis e funcionam de qualquer celular.",
+  "sosBig": "Preciso de ajuda agora",
+  "sosPick": "De quem você precisa? Toque para ligar:",
+  "sos911": "Polícia e todas as emergências",
+  "sos107": "Ambulância (SAME, grátis, 24 h)",
+  "sos100": "Bombeiros",
+  "sos103": "Defesa civil (desabamentos, enchentes)",
+  "sosSay": "Diga:",
+  "sosSayEs": "\"Necesito ayuda. Estoy en…\" e a rua e o número.",
+  "sosEr": "🏥 Pronto-socorro mais perto no Google Maps",
+  "sosHelpTitle": "Ajuda para turistas",
+  "sosCall": "Ligar",
+  "sosChat": "WhatsApp",
+  "sosTourPolice": "Delegacia do Turista",
+  "sosTourPoliceTxt": "Av. Corrientes 436. Os policiais falam inglês, português e outros idiomas.",
+  "sosOmb": "Defensoria do Turista",
+  "sosOmbTxt": "Para reclamações como turista (cobrança abusiva, golpes, mau atendimento). Av. Belgrano 673.",
+  "sosLine": "Linha de atendimento ao turista",
+  "sosLineTxt": "Linha grátis da Cidade de Buenos Aires para visitantes.",
+  "sosBoti": "Boti, o chat de turismo da Cidade",
+  "sosBotiTxt": "Fale com uma pessoa: seg a sex 10h–17h, fins de semana e feriados 10h–19h.",
+  "sosSrc": "Números conferidos em 2/1/2027 no site de turismo da Cidade de Buenos Aires e no Consulado da Espanha em Buenos Aires."
+ },
+ "es": {
+  "navRadar": "🧮 Chequear precio",
+  "checkTitle": "🧮 Precio y cuenta",
+  "checkSub": "Un monto, tres respuestas: si es justo para el barrio, cuánto queda la cuenta del restaurante y si conviene tarjeta o efectivo.",
+  "checkAmount": "Precio o cuenta que te pasaron (ARS)",
+  "billToggle": "🍽️ ¿Cuenta de restaurante? Sumá cubierto, personas y propina",
+  "billEnter": "Escribí el total de la cuenta arriba.",
+  "perPerson": "Por persona",
+  "payHowTitle": "¿Tarjeta o efectivo?",
+  "payTipsTitle": "💡 Consejos para pagar",
+  "billTitle": "🧾 Chequeo de la cuenta",
+  "payTitle": "💳 Tarjeta o efectivo",
+  "sosTitle": "🆘 Emergencias y ayuda",
+  "sosSub": "Tocá el botón rojo para pedir ayuda. Todos los números son gratis y andan desde cualquier celular.",
+  "sosBig": "Necesito ayuda ya",
+  "sosPick": "¿A quién necesitás? Tocá para llamar:",
+  "sos911": "Policía y todas las emergencias",
+  "sos107": "Ambulancia (SAME, gratis, 24 h)",
+  "sos100": "Bomberos",
+  "sos103": "Defensa civil (derrumbes, inundaciones)",
+  "sosSay": "Decí:",
+  "sosSayEs": "\"Necesito ayuda. Estoy en…\" y la calle y la altura.",
+  "sosEr": "🏥 Guardia más cercana en Google Maps",
+  "sosHelpTitle": "Ayuda al turista",
+  "sosCall": "Llamar",
+  "sosChat": "WhatsApp",
+  "sosTourPolice": "Comisaría del Turista",
+  "sosTourPoliceTxt": "Av. Corrientes 436. Atienden en inglés, portugués y otros idiomas.",
+  "sosOmb": "Defensoría del Turista",
+  "sosOmbTxt": "Para reclamos como turista (cobros abusivos, estafas, mala atención). Av. Belgrano 673.",
+  "sosLine": "Línea de atención al turista",
+  "sosLineTxt": "Línea gratuita de la Ciudad de Buenos Aires para visitantes.",
+  "sosBoti": "Boti, el chat de turismo de la Ciudad",
+  "sosBotiTxt": "Hablás con una persona: lun a vie de 10 a 17, fines de semana y feriados de 10 a 19.",
+  "sosSrc": "Números verificados el 2/1/2027 en el sitio de turismo de la Ciudad de Buenos Aires y en el Consulado de España en Buenos Aires."
+ },
+ "de": {
+  "navRadar": "🧮 Preischeck",
+  "checkTitle": "🧮 Preis- & Rechnungscheck",
+  "checkSub": "Ein Betrag, drei Antworten: ob er fürs Viertel fair ist, was die Restaurantrechnung ausmacht und ob Karte oder bar günstiger ist.",
+  "checkAmount": "Genannter Preis oder Rechnung (ARS)",
+  "billToggle": "🍽️ Restaurantrechnung? Cubierto, Personen und Trinkgeld dazu",
+  "billEnter": "Gib oben den Rechnungsbetrag ein.",
+  "perPerson": "Pro Person",
+  "payHowTitle": "Karte oder bar?",
+  "payTipsTitle": "💡 Tipps zum Bezahlen",
+  "billTitle": "🧾 Rechnungscheck",
+  "payTitle": "💳 Karte oder bar",
+  "sosTitle": "🆘 Notfälle & Hilfe",
+  "sosSub": "Tippe auf den roten Button, um Hilfe zu rufen. Alle Nummern sind kostenlos und funktionieren von jedem Handy.",
+  "sosBig": "Ich brauche jetzt Hilfe",
+  "sosPick": "Wen brauchst du? Zum Anrufen tippen:",
+  "sos911": "Polizei und alle Notfälle",
+  "sos107": "Rettungswagen (SAME, kostenlos, 24 h)",
+  "sos100": "Feuerwehr",
+  "sos103": "Zivilschutz (Einstürze, Überschwemmungen)",
+  "sosSay": "Sag:",
+  "sosSayEs": "„Necesito ayuda. Estoy en…“ und Straße und Hausnummer.",
+  "sosEr": "🏥 Nächste Notaufnahme auf Google Maps",
+  "sosHelpTitle": "Hilfe für Touristen",
+  "sosCall": "Anrufen",
+  "sosChat": "WhatsApp",
+  "sosTourPolice": "Touristenpolizei",
+  "sosTourPoliceTxt": "Av. Corrientes 436. Die Beamten sprechen Englisch, Portugiesisch und weitere Sprachen.",
+  "sosOmb": "Ombudsstelle für Touristen",
+  "sosOmbTxt": "Für Beschwerden als Tourist (überhöhte Preise, Betrug, schlechter Service). Av. Belgrano 673.",
+  "sosLine": "Touristen-Hotline",
+  "sosLineTxt": "Kostenlose Hotline der Stadt Buenos Aires für Besucher.",
+  "sosBoti": "Boti, der Tourismus-Chat der Stadt",
+  "sosBotiTxt": "Chat mit einer Person: Mo–Fr 10–17 Uhr, Wochenende und Feiertage 10–19 Uhr.",
+  "sosSrc": "Nummern am 2.1.2027 auf der Tourismus-Website der Stadt Buenos Aires und beim Spanischen Konsulat in Buenos Aires geprüft."
+ }
+};
+Object.keys(I18N_C).forEach(l => Object.assign(I18N[l], I18N_C[l]));
+const I18N_D = {
+ "en": {
+  "back": "Back",
+  "bikeCardTxt": "Public bikes at about 400 stations, 24 hours. How to rent one with your passport, prices and steps.",
+  "bikeOpen": "How to rent one →",
+  "smartsTitle": "🧠 Street smarts & restaurants",
+  "smartsCardTxt": "7 quick tips: scams to avoid and how restaurants work here.",
+  "smartsOpen": "See the tips →",
+  "smartsGrpScam": "🕵️ Scams to avoid",
+  "smartsGrpFood": "🍽️ At the restaurant",
+  "payTip2": "Subte (metro), buses and commuter trains take contactless Visa or Mastercard cards, foreign ones too, and your phone. You pay the same fare as with a SUBE card. On trains, tap in and tap out with the same card."
+ },
+ "pt": {
+  "back": "Voltar",
+  "bikeCardTxt": "Bikes públicas em cerca de 400 estações, 24 horas. Como alugar com seu passaporte, preços e passos.",
+  "bikeOpen": "Como alugar →",
+  "smartsTitle": "🧠 Dicas da rua e restaurantes",
+  "smartsCardTxt": "7 dicas rápidas: golpes para evitar e como funcionam os restaurantes.",
+  "smartsOpen": "Ver as dicas →",
+  "smartsGrpScam": "🕵️ Golpes para evitar",
+  "smartsGrpFood": "🍽️ No restaurante",
+  "payTip2": "Metrô (Subte), ônibus e trens urbanos aceitam cartão Visa ou Mastercard por aproximação, inclusive estrangeiro, e o celular. A tarifa é a mesma do cartão SUBE. No trem, aproxime na entrada e na saída com o mesmo cartão."
+ },
+ "es": {
+  "back": "Volver",
+  "bikeCardTxt": "Bicis públicas en unas 400 estaciones, las 24 horas. Cómo alquilarla con tu pasaporte, precios y pasos.",
+  "bikeOpen": "Cómo alquilarla →",
+  "smartsTitle": "🧠 Viveza callejera y restaurantes",
+  "smartsCardTxt": "7 consejos rápidos: estafas para evitar y cómo funcionan los restaurantes.",
+  "smartsOpen": "Ver los consejos →",
+  "smartsGrpScam": "🕵️ Estafas para evitar",
+  "smartsGrpFood": "🍽️ En el restaurante",
+  "payTip2": "El Subte, los colectivos y los trenes aceptan tarjeta Visa o Mastercard contactless, también extranjera, y el celular. Pagás la misma tarifa que con la SUBE. En el tren, apoyá al entrar y al salir con la misma tarjeta."
+ },
+ "de": {
+  "back": "Zurück",
+  "bikeCardTxt": "Öffentliche Leihräder an rund 400 Stationen, rund um die Uhr. So leihst du eins mit deinem Reisepass, Preise und Schritte.",
+  "bikeOpen": "So geht’s →",
+  "smartsTitle": "🧠 Straßenwissen & Restaurants",
+  "smartsCardTxt": "7 kurze Tipps: Maschen, auf die du achten solltest, und wie Restaurants hier funktionieren.",
+  "smartsOpen": "Tipps ansehen →",
+  "smartsGrpScam": "🕵️ Maschen, auf die du achten solltest",
+  "smartsGrpFood": "🍽️ Im Restaurant",
+  "payTip2": "U-Bahn (Subte), Busse und Vorortzüge nehmen kontaktlose Visa- oder Mastercard-Karten, auch ausländische, und das Handy. Der Fahrpreis ist derselbe wie mit der SUBE-Karte. Im Zug beim Ein- und Aussteigen mit derselben Karte bezahlen."
+ }
+};
+Object.keys(I18N_D).forEach(l => Object.assign(I18N[l], I18N_D[l]));
+const I18N_E = {
+ "en": {"nightCount1": "1 place for you:", 
+  "nightCardTxt": "13 places to eat, drink, dance and see tango. Pick what you feel like and where, and see only those.",
+  "nightOpen": "Choose my night →",
+  "nightWhat": "What do you feel like?",
+  "nightWhere": "Where?",
+  "nightAllTypes": "✨ Show me everything",
+  "nightPickFirst": "Pick what you feel like to see the places.",
+  "nightCount": "{n} places for you:",
+  "nightNone": "Nothing of that kind there. Try \"Anywhere\".",
+  "nightWhen": "🕘 When porteños go out",
+  "zAny": "📍 Anywhere",
+  "zPalermo": "Palermo",
+  "zRecoleta": "Recoleta & Retiro",
+  "zCentro": "Downtown",
+  "zBelgrano": "Belgrano"
+ },
+ "pt": {"nightCount1": "1 lugar para você:", 
+  "nightCardTxt": "13 lugares para comer, beber, dançar e ver tango. Escolha o que quer e onde, e veja só esses.",
+  "nightOpen": "Escolher minha noite →",
+  "nightWhat": "O que você quer?",
+  "nightWhere": "Onde?",
+  "nightAllTypes": "✨ Mostrar tudo",
+  "nightPickFirst": "Escolha o que quer para ver os lugares.",
+  "nightCount": "{n} lugares para você:",
+  "nightNone": "Não tem nada desse tipo aí. Tente \"Qualquer lugar\".",
+  "nightWhen": "🕘 Quando os portenhos saem",
+  "zAny": "📍 Qualquer lugar",
+  "zPalermo": "Palermo",
+  "zRecoleta": "Recoleta e Retiro",
+  "zCentro": "Centro",
+  "zBelgrano": "Belgrano"
+ },
+ "es": {"nightCount1": "1 lugar para vos:", 
+  "nightCardTxt": "13 lugares para comer, tomar algo, bailar y ver tango. Elegí qué querés y por dónde, y te mostramos solo esos.",
+  "nightOpen": "Elegir mi salida →",
+  "nightWhat": "¿Qué querés hacer?",
+  "nightWhere": "¿Por dónde?",
+  "nightAllTypes": "✨ Mostrame todo",
+  "nightPickFirst": "Elegí qué querés hacer para ver los lugares.",
+  "nightCount": "{n} lugares para vos:",
+  "nightNone": "No hay de ese tipo por ahí. Probá con \"Cualquier lado\".",
+  "nightWhen": "🕘 A qué hora sale el porteño",
+  "zAny": "📍 Cualquier lado",
+  "zPalermo": "Palermo",
+  "zRecoleta": "Recoleta y Retiro",
+  "zCentro": "Centro",
+  "zBelgrano": "Belgrano"
+ },
+ "de": {"nightCount1": "1 Ort für dich:", 
+  "nightCardTxt": "13 Orte zum Essen, Trinken, Tanzen und Tango. Wähle, worauf du Lust hast und wo, und sieh nur diese.",
+  "nightOpen": "Meinen Abend wählen →",
+  "nightWhat": "Worauf hast du Lust?",
+  "nightWhere": "Wo?",
+  "nightAllTypes": "✨ Alles zeigen",
+  "nightPickFirst": "Wähle, worauf du Lust hast, um die Orte zu sehen.",
+  "nightCount": "{n} Orte für dich:",
+  "nightNone": "Dort gibt es nichts davon. Versuch „Überall“.",
+  "nightWhen": "🕘 Wann Porteños ausgehen",
+  "zAny": "📍 Überall",
+  "zPalermo": "Palermo",
+  "zRecoleta": "Recoleta & Retiro",
+  "zCentro": "Zentrum",
+  "zBelgrano": "Belgrano"
+ }
+};
+Object.keys(I18N_E).forEach(l => Object.assign(I18N[l], I18N_E[l]));
+const BIKE_CHECKED = '2027-01-01';
+const BIKE_PASSES = [{ key: 'bikeSingle', txt: 'bikeSingleTxt', ars: 2100 }, { key: 'bikeDay', txt: 'bikeDayTxt', ars: 15000 }, { key: 'bikeExtra', txt: 'bikeExtraTxt', ars: 150 }];
+
 
 /* ============================================================
    DATA
@@ -1087,13 +1492,17 @@ const AIRPORT = [
 ];
 
 // Emergencias. Sitio de turismo de la Ciudad (turismo.buenosaires.gob.ar/en/article/health-and-security, leído 25/12/2026) y Consulado de España (copia del 24/12/2026).
+// Emergencias y ayuda. Verificado el 2/1/2027: 911, 107, 100, 103 y 0800-999-2838 en la página de emergencias del Consulado de España en Buenos Aires (exteriores.gob.es);
+// 107 gratis 24 h y Comisaría del Turista (Av. Corrientes 436, +54 9 11 5050-3293) en turismo.buenosaires.gob.ar "Health and security";
+// Defensoría del Turista (Av. Belgrano 673, WhatsApp +54 9 11 5026-1318) y Boti (WhatsApp +54 9 11 5050-0147, horarios) en turismo.buenosaires.gob.ar "Atención al turista" (modificada 28/10/2026).
 const SOS = [
   { n: '911', key: 'sos911', big: true }, { n: '107', key: 'sos107', big: true }, { n: '100', key: 'sos100' }, { n: '103', key: 'sos103' }
 ];
 const SOS_MORE = [
-  { key: 'sosTourPolice', txt: 'sosTourPoliceTxt', tel: '+5491150503293', show: '+54 9 11 5050-3293', maps: 'Comisaría del Turista, Buenos Aires' },
-  { key: 'sosOmb', txt: 'sosOmbTxt', tel: '+541143027816', show: '+54 11 4302-7816', maps: 'Museo Benito Quinquela Martín, Av. Pedro de Mendoza 1835' },
-  { key: 'sosLine', txt: null, tel: '08009992838', show: '0800-999-2838', maps: null }
+  { icon: '👮', key: 'sosTourPolice', txt: 'sosTourPoliceTxt', tel: '+5491150503293', show: '+54 9 11 5050-3293', maps: 'Comisaría del Turista, Av. Corrientes 436' },
+  { icon: '⚖️', key: 'sosOmb', txt: 'sosOmbTxt', wa: '5491150261318', show: '+54 9 11 5026-1318', maps: 'Defensoría del Turista, Av. Belgrano 673' },
+  { icon: 'ℹ️', key: 'sosLine', txt: 'sosLineTxt', tel: '08009992838', show: '0800-999-2838', maps: null },
+  { icon: '💬', key: 'sosBoti', txt: 'sosBotiTxt', wa: '5491150500147', show: '+54 9 11 5050-0147', maps: null }
 ];
 
 // Días de la semana para traducir los horarios de los lugares (los horarios se escriben en inglés).
@@ -1125,6 +1534,9 @@ const SMARTS_X = [
 ];
 SMARTS.splice(1, 0, ...SMARTS_X.slice(0, 3));
 SMARTS.push(...SMARTS_X.slice(3));
+// 2/1/2027: menos consejos, en dos grupos. Los que se sacaron ya están en otras partes de la app (transporte y pagar en pesos en Precio y cuenta, aeropuerto, fines de semana en Hoy).
+const SMARTS_KEEP = [['🧴', 'scam'], ['🚕', 'scam'], ['📱', 'scam'], ['💵', 'scam'], ['🧾', 'food'], ['🤝', 'food'], ['🕘', 'food']];
+SMARTS.splice(0, SMARTS.length, ...SMARTS_KEEP.map(([ic, g]) => ({ ...SMARTS.find(s => s.icon === ic), grp: g })));
 
 PHRASES.push(
   { es: '¿Me cobrás en pesos, por favor?', say: 'meh ko-BRAS en PEH-sos', tr: { en: 'Can you charge me in pesos, please?', pt: 'Pode cobrar em pesos, por favor?', es: 'Para que no te cobren en tu moneda con mala conversión.', de: 'Können Sie bitte in Pesos abrechnen?' } },
@@ -1179,6 +1591,11 @@ VENUES.push(
       de: 'Eine Peña: ein Folklore-Lokal, in dem an den Tischen Gitarre gespielt und gesungen wird, mit Empanadas und Essen aus Nordargentinien. Locker und sehr lokal.' } }
 );
 FILTERS.push({ id: 'food', key: 'fFood' }, { id: 'cafe', key: 'fCafe' }, { id: 'pena', key: 'fPena' });
+// 2/1/2027: en After Dark primero se elige qué y dónde; recién ahí aparecen los lugares.
+const ZONES = [{ id: 'any', key: 'zAny' }, { id: 'palermo', key: 'zPalermo', hoods: ['Palermo'] }, { id: 'recoleta', key: 'zRecoleta', hoods: ['Recoleta', 'Retiro'] },
+  { id: 'centro', key: 'zCentro', hoods: ['Microcentro', 'San Nicolás', 'Monserrat', 'Balvanera'] }, { id: 'belgrano', key: 'zBelgrano', hoods: ['Belgrano'] }];
+const inZone = (v, z) => z === 'any' || (ZONES.find(x => x.id === z) || { hoods: [] }).hoods.includes(v.hood);
+const typeOk = (v, f) => f === 'all' || v.type === f;
 
 /* ============================================================
    STATE & HELPERS
@@ -1195,7 +1612,7 @@ const state = {
   lang: store.get(LS_LANG, 'en'),
   rate: store.get(LS_RATE, 'blue'),
   fx: null, fxSource: 'default',
-  filter: 'all',
+  filter: null, where: 'any',
   pass: store.get(LS_PASS, null),
   ref: null
 };
@@ -1321,6 +1738,7 @@ function renderRadar() {
   const hi = round500(fair * 1.15);
   const fairF = toForeign(fair);
   const price = parseFloat($('#radarPrice').value);
+  const people = billPeople();
   let html = `<div class="flex justify-between"><span class="text-slate-400">${esc(t('fairRange'))}</span><span class="font-semibold">${fmtARS(fair)} – ${fmtARS(hi)}</span></div>
     <div class="text-right text-xs text-slate-500">≈ ${fmtUSD(fairF.usd)} · €${fmtNum(fairF.eur)} · R$${fmtNum(fairF.brl)}</div>`;
   const limited = limitOn();
@@ -1334,13 +1752,15 @@ function renderRadar() {
     if (!state.paywallShown) { state.paywallShown = true; openPaywall(); }
   } else {
     if (limited && price !== state.lastChecked) countCheck(price);
-    const ratio = price / fair;
+    const unit = price / people;
+    const ratio = unit / fair;
     const v = ratio <= 1.15 ? ['vGreen', 'vGreenTxt', 'border-emerald-600 bg-emerald-950/60 text-emerald-200']
             : ratio <= 1.5 ? ['vYellow', 'vYellowTxt', 'border-amber-600 bg-amber-950/50 text-amber-200']
             : ['vRed', 'vRedTxt', 'border-rose-600 bg-rose-950/60 text-rose-200'];
     const pf = toForeign(price);
     html += `<div class="mt-2 flex justify-between"><span class="text-slate-400">${esc(t('yourPrice'))}</span><span class="font-semibold">${fmtARS(price)}</span></div>
       <div class="text-right text-xs text-slate-500">≈ ${fmtUSD(pf.usd)} · €${fmtNum(pf.eur)} · R$${fmtNum(pf.brl)}</div>
+      ${people > 1 ? `<div class="mt-1 flex justify-between"><span class="text-slate-400">${esc(t('perPerson'))}</span><span class="font-semibold">${fmtARS(unit)}</span></div>` : ''}
       <div class="mt-3 rounded-lg border ${v[2]} p-3"><p class="font-bold">${esc(t(v[0]))} <span class="font-normal text-xs opacity-80">(${Math.round(ratio * 100)}%)</span></p><p class="text-sm mt-1">${esc(t(v[1]))}</p></div>`;
   }
   if (limited && price > 0 && price === state.lastChecked) html += `<p class="mt-2 text-xs text-sky-300">${usesLeft()} ${esc(t('checksLeft'))}</p>`;
@@ -1353,13 +1773,29 @@ function renderRadar() {
 /* ============================================================
    PAYMENT SIMULATOR
    ============================================================ */
+
+/* ============================================================
+   PRICE & BILL CHECK (un solo monto para las tres cosas)
+   ============================================================ */
+const billOpen = () => $('#billBox').open;
+const billPeople = () => billOpen() ? Math.max(1, Math.round(parseFloat($('#billPeople').value) || 1)) : 1;
+// Lo que se paga: el monto, o el total con cubierto y propina si la cuenta está abierta.
+function payBase() {
+  const price = Math.max(0, parseFloat($('#radarPrice').value) || 0);
+  if (!price || !billOpen()) return price;
+  const cover = Math.max(0, parseFloat($('#billCover').value) || 0);
+  const people = billPeople();
+  const kids = Math.min(people, Math.max(0, Math.round(parseFloat($('#billKids').value) || 0)));
+  return price + cover * (people - kids) + price * 0.10;
+}
+function renderCheck() { renderRadar(); renderBill(); renderPay(); }
 function renderPay() {
   const fx = state.fx || FX_FALLBACK;
-  const ars = Math.max(0, parseFloat($('#payAmount').value) || 0);
+  const ars = payBase();
   const card = ars / arsPerUsd('mep');
   const cash = (ars * 0.9) / fx.blue.compra;
-  $('#payCardUsd').textContent = fmtUSD(card);
-  $('#payCashUsd').textContent = fmtUSD(cash);
+  $('#payCardUsd').textContent = ars ? fmtUSD(card) : '—';
+  $('#payCashUsd').textContent = ars ? fmtUSD(cash) : '—';
   $('#payCardSub').textContent = `${t('payCardSub')} (${fmtARS(arsPerUsd('mep'))})`;
   $('#payCashSub').textContent = `${fmtARS(ars * 0.9)} · ${t('payCashSub')}`;
   const diff = card - cash;
@@ -1387,8 +1823,13 @@ function renderNight() {
       ${on ? `<span class="text-[10px] font-bold bg-emerald-500 text-slate-950 rounded px-1.5 py-0.5">${esc(t('nowLabel'))}</span>` : ''}
     </li>`;
   }).join('');
-  $('#nightFilters').innerHTML = FILTERS.map(f => `<button type="button" data-filter="${f.id}" class="shrink-0 px-3 py-1 rounded-full text-xs font-semibold border ${state.filter === f.id ? 'bg-sky-500 text-slate-950 border-sky-500' : 'border-slate-700 text-slate-300'}">${esc(t(f.key))}</button>`).join('');
-  const list = VENUES.filter(v => state.filter === 'all' || v.type === state.filter);
+  $('#nightFilters').innerHTML = FILTERS.filter(f => f.id !== 'all').concat(FILTERS.filter(f => f.id === 'all')).map(f => `<button type="button" data-filter="${f.id}" class="px-3 py-2 rounded-full text-sm font-semibold border ${state.filter === f.id ? 'bg-sky-500 text-slate-950 border-sky-500' : 'border-slate-700 text-slate-200 bg-slate-950'}">${esc(f.id === 'all' ? t('nightAllTypes') : t(f.key))}</button>`).join('');
+  $('#nightZones').innerHTML = ZONES.map(z => {
+    const n = state.filter ? VENUES.filter(v => typeOk(v, state.filter) && inZone(v, z.id)).length : null;
+    return `<button type="button" data-where="${z.id}" class="px-3 py-2 rounded-full text-sm font-semibold border ${state.where === z.id ? 'bg-sky-500 text-slate-950 border-sky-500' : 'border-slate-700 text-slate-200 bg-slate-950'} ${n === 0 ? 'opacity-40' : ''}">${esc(t(z.key))}${n !== null ? ` <span class="opacity-70">(${n})</span>` : ''}</button>`;
+  }).join('');
+  const list = state.filter ? VENUES.filter(v => typeOk(v, state.filter) && inZone(v, state.where)) : [];
+  $('#nightHint').textContent = !state.filter ? t('nightPickFirst') : list.length ? (list.length === 1 ? t('nightCount1') : t('nightCount').replace('{n}', list.length)) : t('nightNone');
   $('#venueList').innerHTML = list.map(v => {
     const ars = v.ars || (v.usd ? round500(baseArs(v.usd)) : 0);
     const f = toForeign(ars);
@@ -1415,22 +1856,19 @@ function renderNight() {
     </li>`;
   }).join('');
   const locked = PREMIUM_MODULES.includes('afterdark') && !hasPass();
-  $('#venueList').classList.toggle('locked', locked);
-  $('#venueLock').classList.toggle('hidden', !locked);
+  $('#venueList').classList.toggle('locked', locked && list.length > 0);
+  $('#venueLock').classList.toggle('hidden', !(locked && list.length > 0));
 }
 
 /* ============================================================
    STREET SMARTS & PHRASES
    ============================================================ */
 function renderSmarts() {
-  $('#smartsList').innerHTML = SMARTS.map(s => `<details class="rounded-xl bg-slate-950 border border-slate-800">
+  const item = (s, i) => `<details data-i="${i}" class="rounded-xl bg-slate-950 border border-slate-800">
     <summary class="flex items-center gap-3 px-3 py-3"><span class="text-lg">${s.icon}</span><span class="flex-1 text-sm font-semibold">${esc(L(s.title))}</span><span class="chev text-slate-500">▾</span></summary>
-    <p class="px-3 pb-3 text-sm text-slate-300">${esc(L(s.body))}</p></details>`).join('');
-}
-function renderPhrases() {
-  $('#phraseList').innerHTML = PHRASES.map((p, i) => `<li class="rounded-xl bg-slate-950 border border-slate-800 p-3 flex items-center gap-3">
-    <div class="flex-1 min-w-0"><p class="font-semibold text-emerald-300">${esc(p.es)}</p><p class="text-xs text-slate-500 font-mono">${esc(p.say)}</p><p class="text-sm text-slate-300">${esc(L(p.tr))}</p></div>
-    <button type="button" data-speak="${i}" class="shrink-0 w-10 h-10 rounded-full bg-slate-800 text-lg" aria-label="Play">🔊</button></li>`).join('');
+    <p class="px-3 pb-3 text-sm text-slate-300">${esc(L(s.body))}</p></details>`;
+  $('#smartsList').innerHTML = [['scam', 'smartsGrpScam'], ['food', 'smartsGrpFood']].map(([g, k]) =>
+    `<p class="text-xs font-semibold text-slate-400 pt-2">${esc(t(k))}</p>` + SMARTS.map((s, i) => s.grp === g ? item(s, i) : '').join('')).join('');
 }
 function speak(text) {
   if (!('speechSynthesis' in window)) return;
@@ -1642,7 +2080,7 @@ function renderFindResults() {
   const venues = VENUES.filter(v => match(v.name + ' ' + v.hood + ' ' + v.type + ' ' + L(v.desc) + ' ' + t(FILTERS.find(x => x.id === v.type).key)));
   const others = [];
   SMARTS.forEach((s, i) => { if (match(L(s.title) + ' ' + L(s.body))) others.push({ label: `${s.icon} ${L(s.title)}`, smart: i }); });
-  [['fx', 'fxTitle'], ['radar', 'radarTitle'], ['bill', 'billTitle'], ['pay', 'payTitle'], ['airport', 'airTitle'], ['sos', 'sosTitle'], ['phrases', 'phrasesTitle']].forEach(([id, k]) => {
+  [['fx', 'fxTitle'], ['radar', 'checkTitle'], ['radar', 'billTitle'], ['radar', 'payTitle'], ['airport', 'airTitle'], ['bike', 'bikeTitle'], ['sos', 'sosTitle']].forEach(([id, k]) => {
     if (match(t(k))) others.push({ label: t(k), href: '#' + id });
   });
   if (!venues.length && !others.length) { box.innerHTML = ''; return; }
@@ -1787,7 +2225,7 @@ function openTaxiCard(text) {
    BILL CHECK
    ============================================================ */
 function renderBill() {
-  const food = Math.max(0, parseFloat($('#billFood').value) || 0);
+  const food = Math.max(0, parseFloat($('#radarPrice').value) || 0);
   const cover = Math.max(0, parseFloat($('#billCover').value) || 0);
   const people = Math.max(1, Math.round(parseFloat($('#billPeople').value) || 1));
   const kids = Math.min(people, Math.max(0, Math.round(parseFloat($('#billKids').value) || 0)));
@@ -1796,7 +2234,7 @@ function renderBill() {
   const tip = food * 0.10;
   const grand = total + tip;
   const row = (k, ars, strong) => { const f = toForeign(ars); return `<div class="flex justify-between gap-2 ${strong ? 'font-bold text-emerald-300' : ''}"><span class="${strong ? '' : 'text-slate-400'}">${esc(k)}</span><span class="text-right">${fmtARS(ars)} <span class="text-xs text-slate-500 font-normal">≈ ${fmtUSD(f.usd)}</span></span></div>`; };
-  $('#billResult').innerHTML = !food ? `<p class="text-slate-400">${esc(t('enterPrice'))}</p>`
+  $('#billResult').innerHTML = !food ? `<p class="text-slate-400">${esc(t('billEnter'))}</p>`
     : row(t('billTotal'), total) + `<p class="text-xs text-slate-500">${fmtARS(food)} + ${fmtARS(cover)} × ${people - kids}</p>` + row(t('billTip'), tip) + row(t('billGrand'), grand, true);
 }
 
@@ -1815,15 +2253,55 @@ function renderAirport() {
   }).join('');
   $('#airChecked').textContent = t('airChecked').replace('{date}', fmtDay(AIRPORT_CHECKED));
 }
+function renderBike() {
+  $('#bikePasses').innerHTML = BIKE_PASSES.map(b => { const f = toForeign(b.ars); return `<div class="rounded-xl bg-slate-950 border border-slate-800 p-3 flex justify-between gap-3 items-start">
+      <div class="min-w-0"><p class="font-semibold text-sm">${esc(t(b.key))}</p><p class="text-xs text-slate-400 mt-0.5">${esc(t(b.txt))}</p></div>
+      <div class="text-right shrink-0"><p class="text-emerald-400 font-bold">${fmtARS(b.ars)}</p><p class="text-[11px] text-slate-500">≈ ${fmtUSD(f.usd)}</p></div></div>`; }).join('');
+  $('#bikeSteps').innerHTML = [1, 2, 3, 4, 5, 6].map(n => `<li class="flex gap-3 rounded-xl bg-slate-950 border border-slate-800 p-3 text-sm text-slate-300"><span class="shrink-0 w-6 h-6 rounded-full bg-emerald-500 text-slate-950 font-bold text-xs flex items-center justify-center">${n}</span><span>${esc(t('bikeStep' + n))}</span></li>`).join('');
+  $('#bikeTips').innerHTML = ['bikeTip1', 'bikeTip2', 'bikeTip3', 'bikeTip4'].map((k, i) => `<li>${['📍', '🔒', '🚨', '💬'][i]} ${esc(t(k))}</li>`).join('');
+  $('#bikeMap').href = mapsSearch('Estación Ecobici');
+  $('#bikeChecked').textContent = t('bikeChecked').replace('{date}', fmtDay(BIKE_CHECKED));
+}
 function renderSos() {
-  $('#sosGrid').innerHTML = SOS.map(s => `<a href="tel:${s.n}" class="rounded-xl border ${s.big ? 'border-rose-700 bg-rose-950/60' : 'border-slate-800 bg-slate-950'} p-3 block">
-    <p class="text-2xl font-extrabold ${s.big ? 'text-rose-300' : 'text-slate-100'}">${s.n}</p><p class="text-xs text-slate-300">${esc(t(s.key))}</p></a>`).join('');
-  $('#sosMore').innerHTML = SOS_MORE.map(s => `<li class="rounded-xl bg-slate-950 border border-slate-800 p-3">
-    <div class="flex justify-between gap-2 items-start"><p class="font-semibold text-sm">${esc(t(s.key))}</p><a href="tel:${s.tel}" class="shrink-0 text-sm text-sky-300 font-semibold">📞 ${esc(s.show)}</a></div>
+  $('#sosEr').href = mapsSearch('hospital guardia');
+  $('#sosGrid').innerHTML = SOS.map(s => `<a href="tel:${s.n}" class="rounded-xl border ${s.big ? 'border-rose-600 bg-rose-600/20' : 'border-slate-700 bg-slate-950'} p-3 block active:scale-95 transition">
+    <p class="text-3xl font-extrabold ${s.big ? 'text-rose-200' : 'text-slate-100'}">📞 ${s.n}</p><p class="text-xs text-slate-200 mt-1">${esc(t(s.key))}</p></a>`).join('');
+  $('#sosMore').innerHTML = SOS_MORE.map(s => {
+    const act = s.wa
+      ? `<a target="_blank" rel="noopener" href="https://wa.me/${s.wa}" class="flex-1 text-center rounded-lg bg-emerald-600 text-white font-semibold py-2 text-sm">💬 ${esc(t('sosChat'))}</a>`
+      : `<a href="tel:${s.tel}" class="flex-1 text-center rounded-lg bg-sky-600 text-white font-semibold py-2 text-sm">📞 ${esc(t('sosCall'))}</a>`;
+    return `<li class="rounded-xl bg-slate-950 border border-slate-800 p-3">
+    <p class="font-semibold text-sm">${s.icon} ${esc(t(s.key))}</p>
     ${s.txt ? `<p class="text-xs text-slate-400 mt-1">${esc(t(s.txt))}</p>` : ''}
-    ${s.maps ? `<a target="_blank" rel="noopener" href="${mapsSearch(s.maps)}" class="inline-block mt-1 text-xs text-sky-300">📍 ${esc(t('airMap'))} →</a>` : ''}</li>`).join('');
+    <p class="text-xs text-slate-500 mt-1">${esc(s.show)}</p>
+    <div class="flex gap-2 mt-2">${act}${s.maps ? `<a target="_blank" rel="noopener" href="${mapsSearch(s.maps)}" class="shrink-0 rounded-lg border border-slate-600 px-3 py-2 text-sm">📍</a>` : ''}</div></li>`;
+  }).join('');
 }
 
+
+/* ============================================================
+   PANTALLAS APARTE (Ecobici y consejos): #bike y #smarts, con Volver y el botón Atrás del celular
+   ============================================================ */
+const VIEWS = ['bike', 'smarts', 'night'];
+let curView = null, homeY = 0, viewFromHome = false;
+function route() {
+  const v = location.hash.slice(1);
+  const isView = VIEWS.includes(v);
+  if (isView && !curView) homeY = window.scrollY || 0;
+  const wasView = curView;
+  curView = isView ? v : null;
+  $$('main > section').forEach(s => s.classList.toggle('view-off', isView ? s.id !== v : s.classList.contains('view')));
+  if (isView) { if (wasView !== v) window.scrollTo(0, 0); }
+  else if (v && document.getElementById(v)) document.getElementById(v).scrollIntoView();
+  else if (wasView) window.scrollTo(0, homeY);
+}
+function goView(v) { if (curView === v) return; viewFromHome = !curView; location.hash = v; route(); }
+function goBack() {
+  if (viewFromHome) { viewFromHome = false; history.back(); return; }
+  try { history.pushState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; }
+  route();
+}
+window.addEventListener('hashchange', route);
 
 /* ============================================================
    RENDER & EVENTS
@@ -1840,7 +2318,7 @@ function applyI18n() {
   if (state.ref) { rn.textContent = `${t('refApplied')} ${state.ref}`; rn.classList.remove('hidden'); } else rn.classList.add('hidden');
 }
 function renderAll() {
-  applyI18n(); renderToday(); fillRadarSelects(); renderFx(); renderFindQuick(); renderFindResults(); renderRadar(); renderBill(); renderPay(); renderAirport(); renderNight(); renderSmarts(); renderSos(); renderPhrases(); renderPass(); renderTerms();
+  applyI18n(); renderToday(); fillRadarSelects(); renderFx(); renderFindQuick(); renderFindResults(); renderRadar(); renderBill(); renderPay(); renderAirport(); renderBike(); renderNight(); renderSmarts(); renderSos(); renderPass(); renderTerms();
 }
 
 document.addEventListener('click', e => {
@@ -1850,15 +2328,19 @@ document.addEventListener('click', e => {
   if (rb) { state.rate = rb.dataset.rate; store.set(LS_RATE, state.rate); renderFx(); renderRadar(); renderNight(); return; }
   const fb = e.target.closest('[data-filter]');
   if (fb) { state.filter = fb.dataset.filter; renderNight(); return; }
+  const wb = e.target.closest('[data-where]');
+  if (wb) { state.where = wb.dataset.where; renderNight(); return; }
   const qb = e.target.closest('[data-quick]');
   if (qb) { const it = QUICK[+qb.dataset.quick]; if (it) { $('#findInput').value = ''; $('#findResults').innerHTML = ''; doSearch(it.q, true); } return; }
   if (e.target.closest('#findGo')) { doSearch($('#findInput').value || '', false); return; }
   const tx = e.target.closest('[data-taxi]');
   if (tx && state.osmItems) { const it = state.osmItems[+tx.dataset.taxi]; if (it) openTaxiCard([it.name, it.street, it.hood].filter(Boolean).join(', ')); return; }
   const sm = e.target.closest('[data-smart]');
-  if (sm) { const d = $$('#smartsList details')[+sm.dataset.smart]; if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'center' }); } return; }
+  if (sm) { goView('smarts'); const d = $(`#smartsList details[data-i="${+sm.dataset.smart}"]`); if (d) { d.open = true; setTimeout(() => d.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60); } return; }
+  if (e.target.closest('[data-back]')) { goBack(); return; }
+  const va = e.target.closest('a[href="#bike"], a[href="#smarts"], a[href="#night"]');
+  if (va) { e.preventDefault(); goView(va.getAttribute('href').slice(1)); return; }
   const sp = e.target.closest('[data-speak]');
-  if (sp) { speak(PHRASES[+sp.dataset.speak].es); return; }
   if (e.target.closest('[data-open-checkout]')) { closeModals(); $('#checkoutMsg').classList.add('hidden'); openModal('#checkoutModal'); return; }
   if (e.target.closest('[data-open-restore]')) { closeModals(); $('#restoreMsg').textContent = ''; openModal('#restoreModal'); return; }
   if (e.target.closest('[data-open-terms]')) { closeModals(); renderTerms(); openModal('#termsModal'); return; }
@@ -1895,9 +2377,10 @@ $('#restoreForm').addEventListener('submit', async e => {
 });
 
 ['#radarCat', '#radarHood'].forEach(s => $(s).addEventListener('change', renderRadar));
-$('#radarPrice').addEventListener('input', renderRadar);
-$('#payAmount').addEventListener('input', renderPay);
-['#billFood', '#billCover', '#billPeople', '#billKids'].forEach(sel => $(sel).addEventListener('input', renderBill));
+$('#radarPrice').addEventListener('input', renderCheck);
+['#billCover', '#billPeople', '#billKids'].forEach(sel => $(sel).addEventListener('input', renderCheck));
+$('#billBox').addEventListener('toggle', renderCheck);
+$('#sosOpen').addEventListener('click', () => { const pnl = $('#sosPanel'); const open = pnl.classList.toggle('hidden') === false; $('#sosOpen').setAttribute('aria-expanded', String(open)); if (open) pnl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
 $('#findInput').addEventListener('input', () => { findMsg(''); renderFindResults(); });
 // Enter en el buscador = tocar el botón verde.
 $('#findForm').addEventListener('submit', e => { e.preventDefault(); doSearch($('#findInput').value || '', false); });
@@ -1906,6 +2389,7 @@ if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => {};
 $('#year').textContent = new Date().getFullYear();
 
 readRef();
+route();
 $('#radarHood').innerHTML = ''; // filled by renderAll
 loadFx();
 

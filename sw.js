@@ -1,5 +1,5 @@
 // BA FairPrice service worker: works offline with the last loaded version.
-const CACHE = 'bafairprice-v14';
+const CACHE = 'bafairprice-v18';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
