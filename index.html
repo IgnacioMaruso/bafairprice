@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="BA FairPrice">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="claude:search" content="A dark, mobile-first travel helper for visitors to Buenos Aires. It shows live Dollar Blue and official exchange rates, finds places on Google Maps, checks in one tool whether a quoted price or a restaurant bill is fair and whether card or cash is cheaper, explains airport transfers with dated prices, how to rent an Ecobici city bike, has a big SOS button to call emergency numbers and tourist help, holidays, nightlife, parrillas and tango, and street-scam tips in four languages.">
-<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="./styles.css">
 <style>
   html,body{background:#020617}
   body{padding-top:env(safe-area-inset-top)}
@@ -30,13 +30,6 @@
 </style>
 </head>
 <body class="text-slate-100 min-h-screen pb-28">
-
-<!-- Promo banner -->
-<div id="promoBanner" class="bg-gradient-to-r from-emerald-600 to-sky-600 text-white text-sm">
-  <button type="button" data-open-checkout class="w-full px-4 py-2 text-center font-medium">
-    <span data-i18n="bannerText"></span> <span class="underline" data-i18n="bannerCta"></span>
-  </button>
-</div>
 
 <!-- Header -->
 <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur border-b border-slate-800">
@@ -92,21 +85,21 @@
       <div class="rounded-xl bg-slate-950 border border-slate-800 p-3">
         <p class="text-xs text-slate-400" data-i18n="fxBlue"></p>
         <p class="text-2xl font-bold text-emerald-400" id="fxBlueVal">—</p>
-        <p class="text-[11px] text-slate-500" id="fxBlueSub"></p>
+        <p class="text-[11px] text-slate-400" id="fxBlueSub"></p>
       </div>
       <div class="rounded-xl bg-slate-950 border border-slate-800 p-3">
         <p class="text-xs text-slate-400" data-i18n="fxOficial"></p>
         <p class="text-2xl font-bold text-sky-400" id="fxOfVal">—</p>
-        <p class="text-[11px] text-slate-500" id="fxOfSub"></p>
+        <p class="text-[11px] text-slate-400" id="fxOfSub"></p>
       </div>
     </div>
     <div class="grid grid-cols-2 gap-3 mt-3 text-sm">
       <div class="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2"><span class="text-slate-400">1 EUR ≈ </span><span id="fxEur" class="font-semibold">—</span></div>
       <div class="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2"><span class="text-slate-400">1 BRL ≈ </span><span id="fxBrl" class="font-semibold">—</span></div>
     </div>
-    <p class="text-[11px] text-slate-500 mt-3" id="fxStatus"></p>
-    <p class="text-[11px] text-slate-500 mt-1" data-i18n="fxHint"></p>
-    <p class="text-[11px] text-slate-500 mt-1" data-i18n="fxAuto"></p>
+    <p class="text-[11px] text-slate-400 mt-3" id="fxStatus"></p>
+    <p class="text-[11px] text-slate-400 mt-1" data-i18n="fxHint"></p>
+    <p class="text-[11px] text-slate-400 mt-1" data-i18n="fxAuto"></p>
   </section>
 
 
@@ -116,7 +109,6 @@
     <p class="text-xs text-slate-400 mb-3" data-i18n="findSub"></p>
     <form id="findForm" class="flex gap-2">
       <input id="findInput" type="search" enterkeyhint="search" autocomplete="off" class="flex-1 min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100" data-i18n-ph="findPh">
-      <button type="submit" class="shrink-0 rounded-lg bg-emerald-500 text-slate-950 font-bold px-3 text-sm">🔎</button>
     </form>
     <div class="flex gap-2 mt-2">
       <button type="button" id="findGo" class="flex-1 text-center rounded-xl bg-emerald-500 text-slate-950 font-bold py-2 text-sm" data-i18n="findBtn"></button>
@@ -167,12 +159,12 @@
       <div class="rounded-xl bg-slate-950 border border-slate-800 p-3">
         <p class="text-xs text-slate-400">💳 <span data-i18n="payCard"></span></p>
         <p class="text-xl font-bold text-sky-400" id="payCardUsd">—</p>
-        <p class="text-[11px] text-slate-500" id="payCardSub"></p>
+        <p class="text-[11px] text-slate-400" id="payCardSub"></p>
       </div>
       <div class="rounded-xl bg-slate-950 border border-slate-800 p-3">
         <p class="text-xs text-slate-400">💵 <span data-i18n="payCash"></span></p>
         <p class="text-xl font-bold text-emerald-400" id="payCashUsd">—</p>
-        <p class="text-[11px] text-slate-500" id="payCashSub"></p>
+        <p class="text-[11px] text-slate-400" id="payCashSub"></p>
       </div>
     </div>
     <p id="paySaving" class="mt-2 text-sm text-emerald-300"></p>
@@ -192,7 +184,7 @@
       </ul>
     </details>
     <p class="mt-3 text-sm text-slate-300">☎️ <span data-i18n="billRule4"></span> <a href="tel:147" class="text-sky-300 font-semibold underline" data-i18n="billCall"></a></p>
-    <p id="refNoteRadar" class="text-[11px] text-slate-500 mt-2"></p>
+    <p id="refNoteRadar" class="text-[11px] text-slate-400 mt-2"></p>
   </section>
 
 
@@ -202,7 +194,7 @@
     <p class="text-xs text-slate-400 mb-3" data-i18n="airSub"></p>
     <p class="rounded-xl border border-amber-700 bg-amber-950/40 p-3 text-sm text-amber-200 mb-3">⚠️ <span data-i18n="airWarn"></span></p>
     <ul id="airList" class="space-y-2"></ul>
-    <p id="airChecked" class="text-[11px] text-slate-500 mt-3"></p>
+    <p id="airChecked" class="text-[11px] text-slate-400 mt-3"></p>
   </section>
 
   <!-- Ecobici: tarjeta corta en el inicio y pantalla aparte (#bike) -->
@@ -225,7 +217,7 @@
     </div>
     <a id="bikeMap" target="_blank" rel="noopener" class="block mt-2 text-center rounded-xl bg-emerald-500 text-slate-950 font-bold py-2 text-sm" data-i18n="bikeMapBtn"></a>
     <ul id="bikeTips" class="mt-3 space-y-2 text-sm text-slate-300"></ul>
-    <p class="text-[11px] text-slate-500 mt-3"><span id="bikeChecked"></span> <a target="_blank" rel="noopener" href="https://baecobici.com.ar/en/frequently-asked-questions" class="underline" data-i18n="bikeFaq"></a></p>
+    <p class="text-[11px] text-slate-400 mt-3"><span id="bikeChecked"></span> <a target="_blank" rel="noopener" href="https://baecobici.com.ar/en/frequently-asked-questions" class="underline" data-i18n="bikeFaq"></a></p>
     <button type="button" data-back class="mt-4 inline-flex items-center gap-1 rounded-full border border-slate-600 px-4 py-2 text-sm font-semibold text-slate-200">←&nbsp;<span data-i18n="back"></span></button>
   </section>
 
@@ -256,7 +248,7 @@
     </div>
     <p class="text-sm font-semibold text-slate-200 mt-5 mb-2" data-i18n="nightWhen"></p>
     <ol id="timeline" class="space-y-2"></ol>
-    <p class="text-[11px] text-slate-500 mt-3" data-i18n="nightNote"></p>
+    <p class="text-[11px] text-slate-400 mt-3" data-i18n="nightNote"></p>
     <button type="button" data-back class="mt-4 inline-flex items-center gap-1 rounded-full border border-slate-600 px-4 py-2 text-sm font-semibold text-slate-200">←&nbsp;<span data-i18n="back"></span></button>
   </section>
 
@@ -288,7 +280,7 @@
     </div>
     <p class="text-sm font-semibold text-slate-200 mt-4 mb-2" data-i18n="sosHelpTitle"></p>
     <ul id="sosMore" class="space-y-2"></ul>
-    <p class="text-[11px] text-slate-500 mt-3" data-i18n="sosSrc"></p>
+    <p class="text-[11px] text-slate-400 mt-3" data-i18n="sosSrc"></p>
   </section>
 
   <!-- 8. Pass offer -->
@@ -305,7 +297,7 @@
     </div>
   </section>
 
-  <footer class="text-center text-[11px] text-slate-500 py-6 space-y-1">
+  <footer class="text-center text-[11px] text-slate-400 py-6 space-y-1">
     <p data-i18n="disclaimer"></p>
     <p><button type="button" data-open-terms class="underline text-slate-400" data-i18n="termsLink"></button><span id="supportLine"></span></p>
     <p>© <span id="year"></span> BA FairPrice</p>
@@ -339,7 +331,7 @@
     <p id="refNote" class="hidden mt-3 text-xs text-sky-300"></p>
     <button type="button" id="goCheckout" class="mt-4 w-full rounded-xl bg-emerald-500 text-slate-950 font-bold py-3" data-i18n="payNow"></button>
     <p id="checkoutMsg" class="hidden mt-2 text-xs text-amber-300" data-i18n="checkoutSoon"></p>
-    <p class="mt-3 text-[11px] text-slate-500"><span data-i18n="checkoutFine"></span> <button type="button" data-open-terms class="underline" data-i18n="termsLink"></button></p>
+    <p class="mt-3 text-[11px] text-slate-400"><span data-i18n="checkoutFine"></span> <button type="button" data-open-terms class="underline" data-i18n="termsLink"></button></p>
     <button type="button" data-open-restore class="mt-3 w-full text-sm text-sky-300 underline" data-i18n="haveIt"></button>
   </div>
 </div>
@@ -371,7 +363,7 @@
     <div id="paidCodeBox" class="hidden mt-4 rounded-xl bg-slate-950 border border-slate-700 p-3">
       <p class="text-xs text-slate-400" data-i18n="passCodeLbl"></p>
       <p id="paidCode" class="text-2xl font-mono font-bold tracking-widest text-sky-300 select-all"></p>
-      <p class="text-[11px] text-slate-500 mt-1" data-i18n="paidCodeHint"></p>
+      <p class="text-[11px] text-slate-400 mt-1" data-i18n="paidCodeHint"></p>
     </div>
     <button type="button" id="paidBtn" data-close class="mt-4 w-full rounded-xl bg-emerald-500 text-slate-950 font-bold py-3"></button>
   </div>
@@ -1065,7 +1057,7 @@ const I18N_C = {
   "sosLineTxt": "Free City of Buenos Aires line for visitors.",
   "sosBoti": "Boti, the City tourism chat",
   "sosBotiTxt": "Chat with a person: Mon–Fri 10:00–17:00, weekends and holidays 10:00–19:00.",
-  "sosSrc": "Numbers checked on 2 Jan 2027 on the City of Buenos Aires tourism website and the Spanish Consulate in Buenos Aires."
+  "sosSrc": "Numbers checked on 1 Jan 2027 on the City of Buenos Aires tourism website and the Spanish Consulate in Buenos Aires."
  },
  "pt": {
   "navRadar": "🧮 Checar preço",
@@ -1101,7 +1093,7 @@ const I18N_C = {
   "sosLineTxt": "Linha grátis da Cidade de Buenos Aires para visitantes.",
   "sosBoti": "Boti, o chat de turismo da Cidade",
   "sosBotiTxt": "Fale com uma pessoa: seg a sex 10h–17h, fins de semana e feriados 10h–19h.",
-  "sosSrc": "Números conferidos em 2/1/2027 no site de turismo da Cidade de Buenos Aires e no Consulado da Espanha em Buenos Aires."
+  "sosSrc": "Números conferidos em 1/1/2027 no site de turismo da Cidade de Buenos Aires e no Consulado da Espanha em Buenos Aires."
  },
  "es": {
   "navRadar": "🧮 Chequear precio",
@@ -1137,7 +1129,7 @@ const I18N_C = {
   "sosLineTxt": "Línea gratuita de la Ciudad de Buenos Aires para visitantes.",
   "sosBoti": "Boti, el chat de turismo de la Ciudad",
   "sosBotiTxt": "Hablás con una persona: lun a vie de 10 a 17, fines de semana y feriados de 10 a 19.",
-  "sosSrc": "Números verificados el 2/1/2027 en el sitio de turismo de la Ciudad de Buenos Aires y en el Consulado de España en Buenos Aires."
+  "sosSrc": "Números verificados el 1/1/2027 en el sitio de turismo de la Ciudad de Buenos Aires y en el Consulado de España en Buenos Aires."
  },
  "de": {
   "navRadar": "🧮 Preischeck",
@@ -1173,7 +1165,7 @@ const I18N_C = {
   "sosLineTxt": "Kostenlose Hotline der Stadt Buenos Aires für Besucher.",
   "sosBoti": "Boti, der Tourismus-Chat der Stadt",
   "sosBotiTxt": "Chat mit einer Person: Mo–Fr 10–17 Uhr, Wochenende und Feiertage 10–19 Uhr.",
-  "sosSrc": "Nummern am 2.1.2027 auf der Tourismus-Website der Stadt Buenos Aires und beim Spanischen Konsulat in Buenos Aires geprüft."
+  "sosSrc": "Nummern am 1.1.2027 auf der Tourismus-Website der Stadt Buenos Aires und beim Spanischen Konsulat in Buenos Aires geprüft."
  }
 };
 Object.keys(I18N_C).forEach(l => Object.assign(I18N[l], I18N_C[l]));
@@ -1435,12 +1427,6 @@ const SMARTS = [
     body: { en: 'Do not leave your phone on outdoor tables; snatch-and-run thefts happen. On the Subte and buses just tap your contactless card.', pt: 'Não deixe o celular em mesas externas; furtos rápidos acontecem. No Subte e nos ônibus basta aproximar o cartão.', es: 'No dejes el celular en mesas de vereda; los arrebatos pasan. En el Subte y el colectivo apoyá tu tarjeta contactless.', de: 'Lass dein Handy nicht auf Außentischen liegen; Diebe greifen schnell zu. In Subte und Bus einfach die kontaktlose Karte antippen.' } }
 ];
 
-const PHRASES = [
-  { es: '¿Cuánto es?', say: 'KWAN-to es', tr: { en: 'How much is it?', pt: 'Quanto é?', es: 'Para preguntar el precio.', de: 'Wie viel kostet das?' } },
-  { es: 'La cuenta, por favor.', say: 'la KWEN-ta por fa-VOR', tr: { en: 'The check, please.', pt: 'A conta, por favor.', es: 'Para pedir la cuenta.', de: 'Die Rechnung, bitte.' } },
-  { es: '¿Me traés el posnet a la mesa?', say: 'meh tra-ES el POS-net a la MEH-sa', tr: { en: 'Can you bring the card machine to the table?', pt: 'Pode trazer a maquininha até a mesa?', es: 'Para que te cobren con tarjeta sin que se lleven la tarjeta.', de: 'Bringen Sie das Kartenterminal an den Tisch?' } },
-  { es: 'No, gracias.', say: 'no, GRA-syas', tr: { en: 'No, thanks.', pt: 'Não, obrigado.', es: 'Firme y amable, sirve para todo.', de: 'Nein, danke.' } }
-];
 
 
 /* ============================================================
@@ -1538,12 +1524,6 @@ SMARTS.push(...SMARTS_X.slice(3));
 const SMARTS_KEEP = [['🧴', 'scam'], ['🚕', 'scam'], ['📱', 'scam'], ['💵', 'scam'], ['🧾', 'food'], ['🤝', 'food'], ['🕘', 'food']];
 SMARTS.splice(0, SMARTS.length, ...SMARTS_KEEP.map(([ic, g]) => ({ ...SMARTS.find(s => s.icon === ic), grp: g })));
 
-PHRASES.push(
-  { es: '¿Me cobrás en pesos, por favor?', say: 'meh ko-BRAS en PEH-sos', tr: { en: 'Can you charge me in pesos, please?', pt: 'Pode cobrar em pesos, por favor?', es: 'Para que no te cobren en tu moneda con mala conversión.', de: 'Können Sie bitte in Pesos abrechnen?' } },
-  { es: '¿Aceptan tarjeta?', say: 'a-SEP-tan tar-HEH-ta', tr: { en: 'Do you take cards?', pt: 'Aceitam cartão?', es: 'Para saber si podés pagar con tarjeta.', de: 'Nehmen Sie Karte?' } },
-  { es: '¿Tiene la carta con precios?', say: 'TYEH-neh la KAR-ta kon PRE-syos', tr: { en: 'Do you have the menu with prices?', pt: 'Tem o cardápio com preços?', es: 'Para ver los precios antes de pedir.', de: 'Haben Sie die Karte mit Preisen?' } },
-  { es: 'Lléveme a esta dirección, por favor.', say: 'SHEH-veh-meh a ES-ta di-rek-SYON', tr: { en: 'Please take me to this address.', pt: 'Me leve a este endereço, por favor.', es: 'Para el taxi, mostrando la dirección.', de: 'Bitte bringen Sie mich zu dieser Adresse.' } }
-);
 
 // Lugares nuevos. Datos verificados el 25/12/2026 (fuentes en el comentario de cada uno). ars = precio leído con fecha; usd = gasto típico a Blue; sin precio = no hay dato con fecha.
 VENUES.push(
@@ -1645,7 +1625,8 @@ function toForeign(ars) {
 const baseArs = usd => usd * arsPerUsd('blue');
 function hasPass() {
   const p = state.pass;
-  return !!(p && p.active && p.expires_at && new Date(p.expires_at) > new Date());
+  // Solo vale un pase que se pueda volver a comprobar con el servidor (pago o email + código).
+  return !!(p && p.active && p.expires_at && passQuery(p) && new Date(p.expires_at) > new Date());
 }
 
 /* ============================================================
@@ -1834,7 +1815,7 @@ function renderNight() {
     const ars = v.ars || (v.usd ? round500(baseArs(v.usd)) : 0);
     const f = toForeign(ars);
     const priceHtml = v.free ? `<p class="font-semibold text-emerald-400">${esc(t('free'))}</p>`
-      : ars ? `<p class="font-semibold text-emerald-400">${v.arsFrom ? esc(t('priceFrom')) + ' ' : ''}${fmtUSD(f.usd)}</p><p class="text-[11px] text-slate-500">${v.ars ? '' : t('approx') + ' '}${fmtARS(ars)}${v.arsNote ? ' · ' + esc(t(v.arsNote)) : ''}</p>`
+      : ars ? `<p class="font-semibold text-emerald-400">${v.arsFrom ? esc(t('priceFrom')) + ' ' : ''}${fmtUSD(f.usd)}</p><p class="text-[11px] text-slate-400">${v.ars ? '' : t('approx') + ' '}${fmtARS(ars)}${v.arsNote ? ' · ' + esc(t(v.arsNote)) : ''}</p>`
       : `<p class="font-semibold text-emerald-400">${esc(v.priceTag || '')}</p>`;
     const q = encodeURIComponent(`${v.maps || v.name}, Buenos Aires, Argentina`);
     const dest = q;
@@ -1848,7 +1829,7 @@ function renderNight() {
       </div>
       <p class="text-sm text-slate-300 mt-1">${esc(L(v.desc))}</p>
       ${ratingHtml}
-      ${v.checked ? `<p class="text-[11px] text-slate-500 mt-1">${esc(t('infoChecked'))} ${esc(fmtMonth(v.checked))}</p>` : ''}
+      ${v.checked ? `<p class="text-[11px] text-slate-400 mt-1">${esc(t('infoChecked'))} ${esc(fmtMonth(v.checked))}</p>` : ''}
       <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1">
         <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${q}" class="inline-flex items-center gap-1 text-sm text-amber-300 font-semibold">⭐ ${esc(t('reviewsBtn'))} →</a>
         <a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${dest}" class="inline-flex items-center gap-1 text-sm text-sky-300 font-semibold">📍 ${esc(t('directions'))} →</a>
@@ -1861,7 +1842,7 @@ function renderNight() {
 }
 
 /* ============================================================
-   STREET SMARTS & PHRASES
+   STREET SMARTS
    ============================================================ */
 function renderSmarts() {
   const item = (s, i) => `<details data-i="${i}" class="rounded-xl bg-slate-950 border border-slate-800">
@@ -1870,14 +1851,6 @@ function renderSmarts() {
   $('#smartsList').innerHTML = [['scam', 'smartsGrpScam'], ['food', 'smartsGrpFood']].map(([g, k]) =>
     `<p class="text-xs font-semibold text-slate-400 pt-2">${esc(t(k))}</p>` + SMARTS.map((s, i) => s.grp === g ? item(s, i) : '').join('')).join('');
 }
-function speak(text) {
-  if (!('speechSynthesis' in window)) return;
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'es-AR'; u.rate = 0.9;
-  const v = speechSynthesis.getVoices().find(x => /es[-_]AR/i.test(x.lang)) || speechSynthesis.getVoices().find(x => /^es/i.test(x.lang));
-  if (v) u.voice = v;
-  speechSynthesis.cancel(); speechSynthesis.speak(u);
-}
 
 /* ============================================================
    PASS / MONETIZATION
@@ -1885,7 +1858,7 @@ function speak(text) {
 function renderPass() {
   if (FREE_MODE) {
     $$('[data-open-terms]').forEach(b => b.classList.add('hidden'));
-    ['#passStatus','#promoBanner','#bottomBar','#passOffer'].forEach(sel => $(sel) && $(sel).classList.add('hidden'));
+    ['#passStatus','#bottomBar','#passOffer'].forEach(sel => $(sel) && $(sel).classList.add('hidden'));
     document.body.classList.remove('pb-28');
     return;
   }
@@ -1897,7 +1870,6 @@ function renderPass() {
   } else if (state.pass && state.pass.expires_at) {
     box.textContent = t('passExpired'); box.classList.remove('hidden');
   } else box.classList.add('hidden');
-  $('#promoBanner').classList.toggle('hidden', active);
   $('#bottomBar').classList.toggle('hidden', active);
   $('#passOffer').classList.toggle('hidden', active);
   document.body.classList.toggle('pb-28', !active);
@@ -2201,7 +2173,7 @@ async function runPlaceSearch(qInput, quick) {
         <a target="_blank" rel="noopener" href="${esc(mapsDir(dest))}" class="text-sm text-sky-300 font-semibold">📍 ${esc(t('directions'))} →</a>
         <button type="button" data-taxi="${i}" class="text-sm text-slate-300 font-semibold">🚕 ${esc(t('osmTaxi'))}</button>
       </div></li>`;
-  }).join('') + `</ul>${all}<p class="mt-2 text-[11px] text-slate-500">${esc(t('osmNote'))} <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright" class="underline">© OpenStreetMap</a></p>`;
+  }).join('') + `</ul>${all}<p class="mt-2 text-[11px] text-slate-400">${esc(t('osmNote'))} <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright" class="underline">© OpenStreetMap</a></p>`;
   state.osmItems = items;
 }
 // Buscar: gasta un uso, muestra lo que tiene la app y la lista de lugares, y deja Google Maps como opción.
@@ -2256,7 +2228,7 @@ function renderAirport() {
 function renderBike() {
   $('#bikePasses').innerHTML = BIKE_PASSES.map(b => { const f = toForeign(b.ars); return `<div class="rounded-xl bg-slate-950 border border-slate-800 p-3 flex justify-between gap-3 items-start">
       <div class="min-w-0"><p class="font-semibold text-sm">${esc(t(b.key))}</p><p class="text-xs text-slate-400 mt-0.5">${esc(t(b.txt))}</p></div>
-      <div class="text-right shrink-0"><p class="text-emerald-400 font-bold">${fmtARS(b.ars)}</p><p class="text-[11px] text-slate-500">≈ ${fmtUSD(f.usd)}</p></div></div>`; }).join('');
+      <div class="text-right shrink-0"><p class="text-emerald-400 font-bold">${fmtARS(b.ars)}</p><p class="text-[11px] text-slate-400">≈ ${fmtUSD(f.usd)}</p></div></div>`; }).join('');
   $('#bikeSteps').innerHTML = [1, 2, 3, 4, 5, 6].map(n => `<li class="flex gap-3 rounded-xl bg-slate-950 border border-slate-800 p-3 text-sm text-slate-300"><span class="shrink-0 w-6 h-6 rounded-full bg-emerald-500 text-slate-950 font-bold text-xs flex items-center justify-center">${n}</span><span>${esc(t('bikeStep' + n))}</span></li>`).join('');
   $('#bikeTips').innerHTML = ['bikeTip1', 'bikeTip2', 'bikeTip3', 'bikeTip4'].map((k, i) => `<li>${['📍', '🔒', '🚨', '💬'][i]} ${esc(t(k))}</li>`).join('');
   $('#bikeMap').href = mapsSearch('Estación Ecobici');
@@ -2312,7 +2284,8 @@ function applyI18n() {
   $$('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   $$('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
   $$('.lang-btn').forEach(b => {
-    b.className = 'lang-btn px-2.5 py-1 rounded-full text-xs font-semibold ' + (b.dataset.lang === state.lang ? 'bg-emerald-500 text-slate-950' : 'text-slate-400');
+    b.className = 'lang-btn px-2.5 py-1 rounded-full text-xs font-semibold ' + (b.dataset.lang === state.lang ? 'bg-emerald-500 text-slate-950' : 'text-slate-300');
+    b.setAttribute('aria-pressed', String(b.dataset.lang === state.lang));
   });
   const rn = $('#refNote');
   if (state.ref) { rn.textContent = `${t('refApplied')} ${state.ref}`; rn.classList.remove('hidden'); } else rn.classList.add('hidden');
@@ -2340,7 +2313,6 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-back]')) { goBack(); return; }
   const va = e.target.closest('a[href="#bike"], a[href="#smarts"], a[href="#night"]');
   if (va) { e.preventDefault(); goView(va.getAttribute('href').slice(1)); return; }
-  const sp = e.target.closest('[data-speak]');
   if (e.target.closest('[data-open-checkout]')) { closeModals(); $('#checkoutMsg').classList.add('hidden'); openModal('#checkoutModal'); return; }
   if (e.target.closest('[data-open-restore]')) { closeModals(); $('#restoreMsg').textContent = ''; openModal('#restoreModal'); return; }
   if (e.target.closest('[data-open-terms]')) { closeModals(); renderTerms(); openModal('#termsModal'); return; }
@@ -2385,7 +2357,6 @@ $('#findInput').addEventListener('input', () => { findMsg(''); renderFindResults
 // Enter en el buscador = tocar el botón verde.
 $('#findForm').addEventListener('submit', e => { e.preventDefault(); doSearch($('#findInput').value || '', false); });
 $('#findTaxi').addEventListener('click', openTaxiCard);
-if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => {};
 $('#year').textContent = new Date().getFullYear();
 
 readRef();

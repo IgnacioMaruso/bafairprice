@@ -6,7 +6,8 @@ Muestra la cotización del dólar en vivo (Blue y oficial), busca lugares en Goo
 
 ## Contenido
 
-- `index.html`: la app completa (un solo archivo, Tailwind por CDN y JavaScript puro).
+- `index.html`: la app completa (JavaScript puro).
+- `styles.css`: los estilos de Tailwind ya armados, así la app se ve bien también sin internet. Si agregás clases nuevas en `index.html`, volvé a generarlo con `npx tailwindcss@3 -i in.css -o styles.css --minify` (content: index.html).
 - `manifest.webmanifest`, `sw.js` e íconos: para instalarla en el celular.
 - `_headers`: encabezados para el hosting.
 - `supabase/`: funciones y migración del pase pago con Polar (activación automática al volver del pago).
